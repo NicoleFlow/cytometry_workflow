@@ -18,7 +18,8 @@ ui <- htmlTemplate("index.html",
                    files = fileInput("files", NULL, multiple = TRUE, accept = ".fcs"))
 
 server <- function(input, output, session) {
-  now <- new.env()                       # the open analysis: loaded, gs, corners, matrices
+  now <- new.env()                       # the open analysis: paths, example, loaded, gs, corners,
+                                         # suggested, matrices
   tell <- function(type, ...) session$sendCustomMessage(type, list(...))
   # Runs code and shows the user what went wrong instead of ending the app.
   attempt <- function(code) tryCatch(code, error = function(e) {
@@ -37,18 +38,24 @@ server <- function(input, output, session) {
   }
   cell_counts <- function() as.list(unname(count_populations(now$gs)["Cells", ]))
 
-  open_files <- function(paths) {
+  # Opens a set of files. keep: files were added or removed, so the matrices and the cells gate the
+  # user changed stay. Nothing changes if one of the files can't be used.
+  open_files <- function(paths, keep = FALSE, example = FALSE) {
     loaded <- load_files(paths)
-    gs <- compensated_gating_set(loaded)
+    matrices <- if (keep) keep_matrices(loaded, now$loaded, now$matrices) else loaded$matrices
+    gs <- compensated_gating_set(loaded, matrices)
     limits <- scatter_limits(gs, loaded$fsc, loaded$ssc)
-    corners <- suggest_cells(gs, loaded$fsc, loaded$ssc, limits)
+    suggested <- suggest_cells(gs, loaded$fsc, loaded$ssc, limits)
+    adjusted <- keep && !isTRUE(all.equal(now$corners, now$suggested, check.attributes = FALSE))
+    corners <- if (adjusted) now$corners else suggested
     set_cells(gs, corners, loaded$fsc, loaded$ssc)
-    now$loaded <- loaded; now$gs <- gs; now$corners <- corners; now$matrices <- loaded$matrices
+    now$paths <- paths; now$example <- example; now$suggested <- suggested
+    now$loaded <- loaded; now$gs <- gs; now$corners <- corners; now$matrices <- matrices
 
     limit <- min(max_events_per_file, floor(max_events / length(loaded$files)))
     events <- lapply(loaded$files, function(f) events_to_draw(loaded, f, limit))
     totals <- count_populations(gs)["root", ]
-    tell("session",
+    tell("session", keep = keep, example = example,
          events = offer("events", unlist(lapply(events, `[[`, "bytes")), "application/octet-stream"),
          files = lapply(seq_along(loaded$files), function(i) list(
            name = loaded$files[i], total = totals[[i]], shown = events[[i]]$shown,
@@ -57,19 +64,22 @@ server <- function(input, output, session) {
            as.list(loaded$markers[i, c("channel", "marker", "fluorochrome", "laser")])),
          detectors = as.list(loaded$detectors), detector_names = as.list(loaded$detector_names),
          matrices = lapply(loaded$matrices, matrix_rows) |> unname(),
+         applied = lapply(matrices, matrix_rows) |> unname(),
          keywords = lapply(list_keywords(loaded), function(k) {
            k$values <- as.list(unname(k$values)); k
          }),
          fsc = loaded$fsc, ssc = loaded$ssc, limits = as.list(unname(limits)),
-         cells = matrix_rows(corners), scales = scales_message(measure()))
+         cells = matrix_rows(corners), suggested = matrix_rows(suggested), adjusted = adjusted,
+         scales = scales_message(measure()))
   }
 
   observeEvent(input$files, attempt({
-    # Shiny renames uploads, so give them their own names back.
-    folder <- tempfile("upload"); dir.create(folder)
-    paths <- file.path(folder, make.unique(basename(input$files$name)))
-    file.copy(input$files$datapath, paths)
-    open_files(paths)
+    # New files join the ones that are open. Only the synthetic files make room for them.
+    before <- if (!isTRUE(now$example)) now$paths
+    added <- name_uploads(input$files$datapath, input$files$name, before)
+    if (!length(added)) stop(if (nrow(input$files) > 1) "These files are" else paste(input$files$name, "is"),
+                             " already loaded.")
+    open_files(c(before, added), keep = length(before) > 0)
   }))
 
   observeEvent(input$request, {
@@ -79,7 +89,15 @@ server <- function(input, output, session) {
       example = {
         paths <- list.files(file.path("..", "test_data"), "\\.fcs$", full.names = TRUE)
         if (!length(paths)) stop("The folder test_data with the synthetic files is missing.")
-        open_files(paths)
+        open_files(paths, example = TRUE)
+      },
+      remove = {
+        left <- now$paths[!basename(now$paths) %in% unlist(data$files)]
+        if (length(left)) open_files(left, keep = TRUE, example = now$example)
+        else {
+          rm(list = ls(now), envir = now)
+          tell("closed")
+        }
       },
       cells = {
         now$corners <- rows_matrix(data$corners)

@@ -46,6 +46,28 @@ load_files <- function(paths) {
        fsc = scatter_channel(channels, "fsc"), ssc = scatter_channel(channels, "ssc"))
 }
 
+# Shiny renames uploads. This copies them to a new folder under their own names and returns the
+# paths. A file that is already open is left out. A different file with a name that is taken gets
+# a number.
+name_uploads <- function(uploads, names, open = character()) {
+  folder <- tempfile("upload"); dir.create(folder)
+  names <- basename(names); open <- as.character(open)
+  known <- paste(basename(open), tools::md5sum(open))
+  out <- character()
+  for (i in seq_along(uploads)) {
+    id <- paste(names[i], tools::md5sum(uploads[i]))
+    if (id %in% known) next
+    known <- c(known, id)
+    stem <- tools::file_path_sans_ext(names[i]); end <- substring(names[i], nchar(stem) + 1)
+    name <- names[i]; k <- 2
+    while (name %in% basename(c(open, out))) { name <- paste0(stem, " (", k, ")", end); k <- k + 1 }
+    path <- file.path(folder, name)
+    if (!file.copy(uploads[i], path)) stop(names[i], " could not be copied.", call. = FALSE)
+    out <- c(out, path)
+  }
+  out
+}
+
 # --- Channels --------------------------------------------------------------
 
 describe_channels <- function(cf) {

@@ -38,6 +38,16 @@ restrict_matrix <- function(m, detectors) {
   out
 }
 
+# The matrices for a new set of files: those in use for files that were open before, and the stored
+# ones for new files.
+keep_matrices <- function(loaded, before, matrices) {
+  out <- loaded$matrices
+  if (!identical(loaded$detectors, before$detectors)) return(out)
+  for (i in which(loaded$files %in% before$files))
+    out[[i]] <- matrices[[match(loaded$files[i], before$files)]]
+  out
+}
+
 # A compensated copy of the raw events, ready for gating.
 compensated_gating_set <- function(loaded, matrices = loaded$matrices) {
   gs <- flowWorkspace::GatingSet(flowWorkspace::realize_view(loaded$cs))

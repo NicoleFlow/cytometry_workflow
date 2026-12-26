@@ -41,6 +41,7 @@ function askSoon(action, data) {
 export function connect() {
   const on = (name, fn) => window.Shiny.addCustomMessageHandler(name, fn);
   on('session', openSession);
+  on('closed', (_) => { cache.clear(); update({ session: null, busy: '', problem: '', page: 'Files' }); });
   on('cells', (m) => {
     if (m.number < newest.cells) return;
     update({ cellCounts: m.counts, problem: '' });
@@ -58,17 +59,27 @@ export function connect() {
     document.body.append(a); a.click(); a.remove();
   });
   on('problem', (m) => update({ problem: m.text, busy: '' }));
-  document.getElementById('files').addEventListener('change', () => update({ busy: 'Reading the files', problem: '' }));
+  document.getElementById('files').addEventListener('change', (e) => {
+    const size = [...e.target.files].reduce((sum, f) => sum + f.size, 0);
+    if (size > 2 * 1024 ** 3) update({ problem: 'The files are larger than 2 GB together. Add them in smaller groups.' });
+    else if (size) update({ busy: 'Reading the files', problem: '' });
+  });
   window.jQuery(document).on('shiny:disconnected', () => update({ ended: true, busy: '' }));
 }
 
+// New files join the ones that are open.
 export function chooseFiles(list) {
+  if (state.busy) return;
   const input = document.getElementById('files');
   if (list) {
     input.files = list;
     input.dispatchEvent(new Event('change', { bubbles: true }));
-  } else input.click();
+  } else {
+    input.value = ''; // so that a file that was removed can be chosen again
+    input.click();
+  }
 }
+export const removeFiles = (files) => ask('remove', { files }, 'Removing');
 
 // --- A new set of files ---
 
@@ -88,16 +99,31 @@ async function openSession(m) {
     newest.cells = newest.populations = 0;
     update({
       session: m, events, busy: '', problem: '', page: 'Files', marker: null,
-      imported: {}, own: [{ name: 'Group', values: m.files.map(() => '') }],
-      corners: m.cells, suggested: m.cells, swapped: false, cellCounts: null,
-      matrices: m.matrices, draft: m.matrices,
-      scales: {}, auto: {}, plotType: 'hist',
-      pops: null, counts: null, past: [], skipped: {},
+      corners: m.cells, suggested: m.adjusted ? m.suggested : m.cells, cellCounts: null,
+      matrices: m.applied, draft: m.applied, auto: {}, counts: null, past: [],
+      ...(m.keep && state.session ? keptWork(m) : {
+        imported: {}, own: [{ name: 'Group', values: m.files.map(() => '') }],
+        swapped: false, scales: {}, plotType: 'hist', pops: null, skipped: {},
+      }),
     });
     takeScales(m.scales);
   } catch (e) {
     update({ problem: e.message, busy: '' });
   }
+}
+
+// What stays when files are added to the open ones or removed: annotation, scales set by hand,
+// matrix changes that are not saved, populations. A new file gets the gates of the first file.
+function keptWork(m) {
+  const { session, own, draft, matrices, scales, pops, gates } = state;
+  const from = m.files.map((f) => session.files.findIndex((o) => o.name === f.name));
+  const alike = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+  const out = { own: own.map((c) => ({ ...c, values: from.map((i) => (i < 0 ? '' : c.values[i])) })) };
+  if (alike(m.detectors, session.detectors))
+    out.draft = m.applied.map((a, f) => (from[f] >= 0 && draft[from[f]] !== matrices[from[f]] ? draft[from[f]] : a));
+  if (!alike(m.markers.map((k) => k.channel), session.markers.map((k) => k.channel))) return { ...out, scales: {}, pops: null };
+  if (pops) out.gates = Object.fromEntries(Object.entries(gates).map(([id, g]) => [id, { ...g, geo: from.map((i) => g.geo[Math.max(i, 0)]) }]));
+  return { ...out, scales };
 }
 
 // "Synthetic Case 1 B Tube.fcs" and "Synthetic Case 2 B Tube.fcs" become "Case 1" and "Case 2".
