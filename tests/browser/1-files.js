@@ -98,7 +98,7 @@ module.exports = async ({ test, t, page, examples, odd, assert }) => {
     await page.getByLabel('Import Date').check();
     await page.getByLabel(/^Group for/).first().fill('A');
     await t.open('Cells'); await t.drag(page.getByLabel(/^Corner 1 of the cells gate/).first(), 40, -20); await t.quiet();
-    const share = (await t.texts('main section .num'))[0];
+    const share = (await t.texts('main section .num'))[0]; await t.type('fsc-max', 1500000);
     await t.open('Scales'); await page.locator('.card').first().click(); await t.type('cofactor', '2,500');
     await t.open('Compensation'); await t.type('spill-xy', 7); await t.button('Save matrix').click(); await t.quiet();
     await t.open('Populations'); await t.quiet();
@@ -107,7 +107,7 @@ module.exports = async ({ test, t, page, examples, odd, assert }) => {
     await t.open('Files'); await t.add([examples[1]], 2);
     assert.ok(await page.getByLabel('Import Date').isChecked());
     assert.deepEqual(await page.getByLabel(/^Group for/).evaluateAll((a) => a.map((e) => e.value)), ['A', '']);
-    await t.open('Cells'); assert.equal((await t.texts('main section .num'))[0], share);
+    await t.open('Cells'); assert.equal((await t.texts('main section .num'))[0], share); assert.equal(await t.field('fsc-max'), 1500000);
     await t.open('Scales'); await page.locator('.card').first().click(); assert.equal(await t.field('cofactor'), 2500);
     await t.open('Compensation'); assert.equal(await t.field('spill-xy'), 7);
     await page.locator('#comp-file').selectOption({ index: 1 }); assert.notEqual(await t.field('spill-xy'), 7);

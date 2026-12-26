@@ -63,7 +63,7 @@ export function dragging({ onStart, onMove, onEnd }) {
     if (el.focus) el.focus({ preventScroll: true });
     const run = () => { frame = 0; onMove(...next); };
     const move = (ev) => {
-      next = [(ev.clientX - x) / box.width, (y - ev.clientY) / box.height];
+      next = [(ev.clientX - x) / box.width, (y - ev.clientY) / box.height, ev.clientX - x, y - ev.clientY];
       if (!moved && Math.hypot(ev.clientX - x, ev.clientY - y) < 2) return;
       if (!moved && onStart) onStart();
       moved = true;
@@ -90,14 +90,15 @@ const steps = (vertical, fn) => (e) => {
   fn(d);
 };
 
-// AxisHandle. edge: bottom, top or right. shape: round, bar or cut. at: 0 to 1.
+// AxisHandle. edge: bottom, top or right, or xmax and ymax for the far end of an axis. shape: round, bar or cut. at: 0 to 1.
 export function Handle({ edge = 'bottom', shape = 'round', at, label, value, now, onStart, onDrag, onStep, onEnd }) {
-  const place = edge === 'right' ? `top: ${100 - 100 * at}%` : `left: ${100 * at}%`;
+  const upright = edge === 'right' || edge === 'ymax', end = edge === 'xmax' || edge === 'ymax';
+  const place = end ? '' : edge === 'right' ? `top: ${100 - 100 * at}%` : `left: ${100 * at}%`;
   return html`<button type="button" role="slider" aria-label=${label} aria-valuetext=${value} aria-valuenow=${now}
-    aria-orientation=${edge === 'right' ? 'vertical' : 'horizontal'}
+    aria-orientation=${upright ? 'vertical' : 'horizontal'}
     class=${`wa-handle wa-handle--${edge} wa-handle--${shape}`} style=${place}
-    onPointerDown=${dragging({ onStart, onMove: (dx, dy) => onDrag(edge === 'right' ? dy : dx), onEnd })}
-    onKeyDown=${steps(edge === 'right', onStep)}>
+    onPointerDown=${dragging({ onStart, onMove: (dx, dy, px, py) => onDrag(upright ? dy : dx, upright ? py : px), onEnd })}
+    onKeyDown=${steps(upright, onStep)}>
     <span class="wa-handle__mark"></span><span class="wa-handle__tip">${label} ${value}</span></button>`;
 }
 

@@ -96,7 +96,16 @@ module.exports = async ({ test, t, page, agree, near, assert }) => {
     let v = await limits(); assert.notEqual(v[0], v[2]);
     await page.getByLabel(/^Use the same gate/).check(); await t.quiet(); v = await limits(); assert.equal(v[0], v[2]);
   });
-  await test('P-16 the last population can be deleted and a new one started', async () => {
+  await test('P-16 a gate that ends beyond the maximum of SSC-A keeps its cells', async () => {
+    await t.population('CD45+'); await page.locator('#pop-y').selectOption({ label: 'SSC-A' }); await type('Rectangle');
+    for (const [i, v] of [[0, ''], [2, ''], [3, 900000]]) { await page.locator('.limits input').nth(i).fill(String(v)); await page.locator('.limits input').nth(i).press('Enter'); }
+    await t.quiet(); const before = await t.gate();
+    await t.open('Cells'); await t.type('ssc-max', 400000); await t.open('Populations'); await t.quiet(); assert.deepEqual(await t.gate(), before);
+    await t.hold(page.getByLabel(/^Top edge/).first(), 0, 60); const preview = await t.gate(); await t.drop(); await t.quiet(); agree(await t.gate(), preview);
+    const v = Number((await limits())[3].replace(/,/g, '')); assert.ok(v > 200000 && v < 400000, `the edge follows the pointer: ${v}`);
+    await t.open('Cells'); await t.button('Automatic maximum').click(); await t.open('Populations'); await t.quiet();
+  });
+  await test('P-17 the last population can be deleted and a new one started', async () => {
     for (let i = 0; i < 20 && (await items()); i++) await t.button(/^Delete /).click();
     await t.see('No populations yet'); await t.open('Plots'); await t.see('There are no populations yet'); await t.save('Export plots'); await t.save('Export R script');
     await t.open('Populations'); await t.button('Add a population inside Cells').click(); await t.quiet(); assert.equal(await items(), 1);

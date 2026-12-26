@@ -2,6 +2,7 @@
 import { useState } from '../vendor/htm-preact.js';
 import { html, Button, Tag, Callout, Segmented, Chip, Check, NumberField, Handle, Dots, TicksX, Overlay, Line } from './ui.js';
 import { state, update, go, scaleOf, cellValues, setScale, automatic, minimumFor, cutsChanged, sampled } from './store.js';
+import { TopHandle, TopFields } from './scatter.js';
 import { toAxis, fromAxis, clamp, sig, fmt, histogram } from './maths.js';
 
 const BLUE = '#1D5BD6', CORAL = '#FF7A59';
@@ -53,6 +54,8 @@ function Card({ m }) {
     <span class="muted small">${needsCheck(m.channel) ? judge(m.channel)[1] : `Cofactor ${fmt(x.c)}, minimum ${fmt(x.min)}`}</span></button>`;
 }
 
+const SideMax = () => html`<${TopFields} channels=${[state.session.ssc]} noun="cells" values=${(c) => state.session.files.map((_, f) => cellValues(f, c))} />`;
+
 function Overview() {
   const s = state.session, todo = s.markers.filter((m) => needsCheck(m.channel)), n = s.markers.length, two = s.files.length <= 2;
   return html`
@@ -64,6 +67,7 @@ function Overview() {
         : html`<${Button} kind="primary" onClick=${() => go('Populations')}>Continue to populations<//>`}</div></div>
     <div class="key">${two ? s.files.map((f, i) => html`<span key=${i}><i class=${i ? 'key__line' : 'key__area'}></i>${f.short}</span>`) : html`<span><i class="key__line--blue key__line"></i>Each line is one file</span>`}
       <span><i class="key__cut"></i>Positive from here</span></div>
+    ${state.plotType === 'dot' && html`<${SideMax} />`}
     ${byLaser().map((g) => html`<section class="stack stack--8" key=${g.laser}><h2 class="laser">${g.laser === 'Unknown' ? 'Laser not known' : `${g.laser} laser`}</h2>
       <div class="cards">${g.markers.map((m) => html`<${Card} key=${m.channel} m=${m} />`)}</div></section>`)}
     <div class="row"><span class="muted">Do the plots look wrong because dyes leak into each other?</span><${Button} kind="text" onClick=${() => go('Compensation')}>Adjust the compensation<//></div>`;
@@ -122,12 +126,14 @@ function Marker() {
               ${state.plotType === 'hist' && html`<${Line} d=${h.path} cls="wa-plot__area" />`}
               ${at(0) >= 0 && html`<${Line} d=${`M${1000 * zero} 0V1000`} cls="zero" />`}
               <${Line} d=${`M${1000 * cutAt} 0V1000`} cls="wa-plot__cut" /><//>
+            ${state.plotType === 'dot' && html`<${TopHandle} channel=${s.ssc} axis="y" />`}
             ${handle('cut', 'Positive from', x.cut, cutAt, 'cut', 'top')}
             ${handle('min', 'Minimum', x.min, 0, 'bar', 'bottom')}
             ${handle('c', 'Cofactor', x.c, zone[1], 'round', 'bottom')}</div>
           <${TicksX} scale=${x} /></section>`;
       })}
-      <div class="key"><span><i class="key__bar"></i>Minimum</span><span><i class="key__round"></i>Cofactor, the edge of the evenly spaced gray area</span><span><i class="key__square"></i>Positive from here</span></div>
+      ${state.plotType === 'dot' && html`<${SideMax} />`}
+      <div class="key"><span><i class="key__bar"></i>${state.plotType === 'dot' ? `Minimum, and maximum of ${s.ssc}` : 'Minimum'}</span><span><i class="key__round"></i>Cofactor, the edge of the evenly spaced gray area</span><span><i class="key__square"></i>Positive from here</span></div>
     </div>
     <aside class="marker__side" aria-label="Scale settings">
       <${Callout} tone=${fits ? 'info' : 'neutral'} title=${title} role="status">${body}<//>

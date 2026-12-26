@@ -18,9 +18,9 @@ The user flow and wireframes are in [design/](design/README.md).
   by all files. Markers it could not measure are marked "Check".
 - Suggests populations if the panel has the markers for them.
 
-**What you adjust by dragging:** cofactor, minimum and cut on the axes of a plot, spillover at the
-top and right of a plot, and the gates. Numbers can be typed as well. You choose which FCS keywords
-become annotations.
+**What you adjust by dragging:** cofactor, minimum and cut on the axes of a plot, the maximum of the
+FSC and SSC axes, spillover at the top and right of a plot, and the gates. Numbers can be typed as
+well. You choose which FCS keywords become annotations.
 
 ![Handles for one marker](docs/app-one-marker.png)
 
