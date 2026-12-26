@@ -1,6 +1,71 @@
 # cytometry_workflow
 Create a cytometry workflow that reduces effort for data preprocessing
 
+## The app
+
+A Shiny app that takes FCS files to gated populations in six steps: Files, Cells, Scales,
+Compensation, Populations, Plots. No code and no typed channel names.
+
+![All markers with their automatic scale](docs/app-scales.png)
+
+**What it does by itself**
+
+- Reads the compensation matrix stored in each file and applies it.
+- Suggests a gate that leaves out debris.
+- Measures an arcsinh cofactor, a minimum and a positive/negative cut for every marker, shared
+  by all files. Markers it could not measure are marked "Check".
+- Suggests populations if the panel has the markers for them.
+
+**What you adjust by dragging:** cofactor, minimum and cut on the axes of a plot, spillover at the
+top and right of a plot, and the gates. Numbers can be typed as well. You choose which FCS keywords
+become annotations.
+
+![Handles for one marker](docs/app-one-marker.png)
+
+### Start it
+
+```r
+install.packages(c("BiocManager", "shiny", "jsonlite", "zip", "ggplot2", "htmltools"))
+BiocManager::install(c("flowCore", "flowWorkspace"))
+shiny::runApp("app")
+```
+
+"Try it with the synthetic files" on the first page needs no data of your own. Your files stay on
+the computer that runs R.
+
+### How it works
+
+R loads the files, compensates, measures the scales, applies the gates, counts and exports. The
+page in the browser draws the plots, so they follow the pointer while you drag. When you let go,
+R applies the setting and its counts replace the preview.
+
+A scale only changes how cells are drawn. Cuts and gates are stored in compensated units, so a
+new scale does not move a cell in or out of a population.
+
+The automatic scale (`app/R/scaling.R`):
+
+- **Cofactor:** twice the spread (SD) of the negative cells, using the file with the smallest spread.
+- **Minimum:** low enough that at most 0.1 % of the cells in any file are hidden.
+- **Cut:** the valley between negative and positive cells. A middle peak with a much higher SSC-A
+  than its neighbours counts as background, as granulocytes do for CD19.
+
+"Export plots" saves the plots with counts, scales and annotation as a zip file. "Export R script" saves the
+analysis as a script that gives the same counts without the app.
+
+### Limits
+
+- The rules for the automatic scale were developed on four B-cell tubes with one panel, two measured
+  and two simulated. Other panels and instruments are untested.
+- For research and learning, not for diagnosis.
+
+### Tests
+
+```sh
+Rscript tests/run.R                                   # needs testthat
+Rscript -e 'shiny::runApp("app", port = 7788)' &      # then, with Playwright:
+node tests/browser.js
+```
+
 ## Current state: the workflow as R scripts
 
 One script per step, written the way the work is done today with flowCore, flowWorkspace,
