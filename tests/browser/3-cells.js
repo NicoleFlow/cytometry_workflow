@@ -53,4 +53,33 @@ module.exports = async ({ test, t, page, near, assert }) => {
     await t.open('Cells'); await t.button('Back to the suggested gate').click(); await t.quiet();
     assert.deepEqual(await share(), first);
   });
+  const top = (channel, f = 0) => page.getByRole('slider', { name: `${channel} maximum` }).nth(f);
+  await test('C-09 dragging the end of an axis changes its maximum in all files, not the counts', async () => {
+    const before = [await t.field('fsc-max'), await t.field('ssc-max')], cells = await corner(2).boundingBox();
+    await t.drag(top('FSC-A', 1), 150, 0);
+    assert.ok((await t.field('fsc-max')) > 1.2 * before[0]); assert.equal(await t.field('ssc-max'), before[1]);
+    assert.ok((await corner(2).boundingBox()).x < cells.x - 50, 'the gate is drawn on the new axis');
+    await t.drag(top('SSC-A'), 0, 100);
+    assert.ok((await t.field('ssc-max')) < 0.9 * before[1]);
+    await t.quiet(); assert.deepEqual(await share(), first);
+  });
+  await test('C-10 the maximum can be typed, moved with the arrow keys and set back', async () => {
+    await t.button('Automatic maximum').click(); const auto = await t.field('fsc-max');
+    await t.type('fsc-max', '600,000'); assert.equal(await t.field('fsc-max'), 600000);
+    await t.see(/lie above a maximum. They are not drawn, but they still count/);
+    for (const bad of ['0', '-5', 'abc', '']) { await t.type('fsc-max', bad); assert.equal(await t.field('fsc-max'), 600000, `"${bad}"`); }
+    await top('FSC-A').focus(); await page.keyboard.press('ArrowRight'); assert.equal(await t.field('fsc-max'), 606000);
+    await t.button('Automatic maximum').click(); assert.equal(await t.field('fsc-max'), auto);
+  });
+  await test('C-11 swapped axes keep their maximum', async () => {
+    await t.type('ssc-max', 700000); await t.button('Swap axes').click();
+    await t.drag(top('SSC-A'), 200, 0); assert.ok((await t.field('ssc-max')) > 800000);
+    await t.button('Swap axes').click(); await t.button('Automatic maximum').click();
+  });
+  await test('C-12 a corner beyond the end of the axis stays where it is until it is dragged', async () => {
+    await t.type('fsc-max', 500000); await t.drag(corner(2), 0, -60); await t.quiet();
+    await t.button('Automatic maximum').click();
+    const right = (await corner(3).boundingBox()).x; assert.ok(Math.abs((await corner(2).boundingBox()).x - right) < 2);
+    await t.button('Back to the suggested gate').click(); await t.quiet();
+  });
 };

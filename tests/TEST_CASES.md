@@ -52,6 +52,10 @@ check the calculations. How to run them is in the header of [browser.js](browser
 | C-06 | "Back to the suggested gate" brings back the first gate |
 | C-07 | All later steps count inside this gate |
 | C-08 | A gate without any cells does not stop the app |
+| C-09 | Dragging the end of an axis changes its maximum in all files, not the counts |
+| C-10 | The maximum can be typed, moved with the arrow keys and set back |
+| C-11 | Swapped axes keep their maximum |
+| C-12 | A corner beyond the end of the axis stays where it is until it is dragged |
 
 ### Step 3: scales, positive and negative
 
@@ -72,6 +76,7 @@ check the calculations. How to run them is in the header of [browser.js](browser
 | S-13 | Saving walks through all markers to check |
 | S-14 | A scale set by hand stays when the cells gate changes |
 | S-15 | The settings are in the exported table |
+| S-16 | The SSC-A maximum can be changed on the dot plots and is used everywhere |
 
 ### Step 4: compensation
 
@@ -108,7 +113,8 @@ check the calculations. How to run them is in the header of [browser.js](browser
 | P-13 | Channels can be changed, and swapped axes keep the cells |
 | P-14 | A range can be drawn on a histogram |
 | P-15 | A gate can differ between files, or be shared again |
-| P-16 | The last population can be deleted and a new one started |
+| P-16 | A gate that ends beyond the maximum of SSC-A keeps its cells |
+| P-17 | The last population can be deleted and a new one started |
 
 ### Step 6: plots and export
 

@@ -95,4 +95,17 @@ module.exports = async ({ test, t, page, examples, assert }) => {
     assert.equal(csv.length, 1 + 2 + 10 + 1); const row = csv[3].split(',');
     assert.equal(row[2], '3100'); assert.equal(row[5], '7777');
   });
+  await test('S-16 the SSC-A maximum can be changed on the dot plots and is used everywhere', async () => {
+    await t.open('Scales'); assert.equal(await page.locator('#ssc-max').count(), 0, 'histograms have no SSC-A axis');
+    await t.button('Dot plot with SSC-A').click(); const auto = await t.field('ssc-max');
+    await t.type('ssc-max', 900000); await card(0).click(); assert.equal(await t.field('ssc-max'), 900000);
+    const share = await positive();
+    await t.drag(page.getByRole('slider', { name: 'SSC-A maximum' }).first(), 0, 60);
+    const own = await t.field('ssc-max'); assert.ok(own < 800000); assert.equal(await positive(), share);
+    await t.open('Cells'); assert.equal(await t.field('ssc-max'), own);
+    await t.open('Plots'); await t.quiet();
+    const csv = require('child_process').execFileSync('unzip', ['-p', await t.save('Export plots'), '*scales.csv']).toString().split('\n');
+    assert.equal(Number(csv[2].split(',')[4]), own, 'the export uses it');
+    await t.open('Scales'); await card(0).click(); await t.button('Automatic maximum').click(); assert.equal(await t.field('ssc-max'), auto);
+  });
 };

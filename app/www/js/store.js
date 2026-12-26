@@ -103,7 +103,7 @@ async function openSession(m) {
       matrices: m.applied, draft: m.applied, auto: {}, counts: null, past: [],
       ...(m.keep && state.session ? keptWork(m) : {
         imported: {}, own: [{ name: 'Group', values: m.files.map(() => '') }],
-        swapped: false, scales: {}, plotType: 'hist', pops: null, skipped: {},
+        swapped: false, tops: {}, scales: {}, plotType: 'hist', pops: null, skipped: {},
       }),
     });
     takeScales(m.scales);
@@ -174,8 +174,12 @@ export const channelName = (channel) => {
   return m ? `${m.marker} ${m.fluorochrome}`.trim() : channel;
 };
 export const isScatter = (channel) => channel === state.session.fsc || channel === state.session.ssc;
+// Highest value on the axis of a scatter channel. tops holds what the user set. It only changes what
+// is drawn, for all files and in all steps.
+export const automaticTop = (channel) => state.session.limits[channel === state.session.fsc ? 0 : 1];
+export const setTop = (channel, max) => update((s) => ({ tops: { ...s.tops, [channel]: max } }));
 export function scaleOf(channel) {
-  if (isScatter(channel)) return { c: null, min: 0, max: state.session.limits[channel === state.session.fsc ? 0 : 1] };
+  if (isScatter(channel)) return { c: null, min: 0, max: state.tops[channel] || automaticTop(channel) };
   return state.scales[channel];
 }
 

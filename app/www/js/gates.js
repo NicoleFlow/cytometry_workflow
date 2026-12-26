@@ -83,20 +83,23 @@ export function moved(gate, geo, part, dx, dy, scaleOf) {
   const sx = scaleOf(gate.x), sy = gate.y === 'count' ? null : scaleOf(gate.y);
   const at = [toAxis(sx), sy && toAxis(sy)], value = [fromAxis(sx), sy && fromAxis(sy)];
   const put = (k, p) => sig(value[k](p), 4);
+  // A corner beyond the end of the axis is drawn on the border, and a drag starts from there.
+  const slide = (k, v, p, d) => { const to = clamp(clamp(p) + d); return p !== clamp(p) && to === clamp(p) ? v : put(k, to); };
   if (gate.type === 'poly') {
     const P = geo.points.map((p) => [at[0](p[0]), at[1](p[1])]);
     if (part === 'all') {
-      dx = clamp(dx, -Math.min(...P.map((p) => p[0])), 1 - Math.max(...P.map((p) => p[0])));
-      dy = clamp(dy, -Math.min(...P.map((p) => p[1])), 1 - Math.max(...P.map((p) => p[1])));
+      const room = (d, k) => clamp(d, Math.min(0, -Math.min(...P.map((p) => p[k]))), Math.max(0, 1 - Math.max(...P.map((p) => p[k]))));
+      dx = room(dx, 0); dy = room(dy, 1);
     }
-    return { ...geo, points: geo.points.map((p, i) => (part === 'all' || part === i ? [put(0, clamp(P[i][0] + dx)), put(1, clamp(P[i][1] + dy))] : p)) };
+    return { ...geo, points: geo.points.map((p, i) => (part === 'all' ? [put(0, P[i][0] + dx), put(1, P[i][1] + dy)] : part === i ? [slide(0, p[0], P[i][0], dx), slide(1, p[1], P[i][1], dy)] : p)) };
   }
   if (gate.type === 'quad') return { c: [put(0, clamp(at[0](geo.c[0]) + dx, 0.01, 0.99)), put(1, clamp(at[1](geo.c[1]) + dy, 0.01, 0.99))] };
   const out = { x: geo.x.slice(), y: geo.y.slice() }, sides = part === 'all' ? 'nsew' : part;
   const side = (key, k, i, d) => {
     if (part === 'all' && geo[key][i] == null) return;
-    const here = geo[key][i] == null ? i : at[k](geo[key][i]);
-    const far = geo[key][1 - i] == null ? 1 - i : at[k](geo[key][1 - i]);
+    const place = (j) => (geo[key][j] == null ? j : at[k](geo[key][j]));
+    const here = part === 'all' ? place(i) : clamp(place(i)), far = clamp(place(1 - i));
+    if (part === 'all' && here !== clamp(here)) { out[key][i] = put(k, here + d); return; }
     let p = here + d;
     if (part !== 'all') p = i ? Math.max(far + 0.02, p) : Math.min(far - 0.02, p);
     // An edge dragged to the border of the plot is open.
