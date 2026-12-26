@@ -1,0 +1,10 @@
+# measured data and results stay out of this public repository
+FCS/
+plots/
+Rplots.pdf
+*.fcs
+*.FCS
+!test_data/Synthetic*.fcs
+.DS_Store
+.Rhistory
+.RData
