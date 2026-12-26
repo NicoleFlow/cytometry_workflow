@@ -5,6 +5,7 @@ Create a cytometry workflow that reduces effort for data preprocessing
 
 A Shiny app that takes FCS files to gated populations in six steps: Files, Cells, Scales,
 Compensation, Populations, Plots. No code and no typed channel names.
+The user flow and wireframes are in [design/](design/README.md).
 
 ![All markers with their automatic scale](docs/app-scales.png)
 
