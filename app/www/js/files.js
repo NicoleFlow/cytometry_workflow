@@ -28,6 +28,8 @@ export function Files() {
   const s = state.session, [technical, setTechnical] = useState(false), [find, setFind] = useState('');
   const top = html`<div class="stack"><h1>Files</h1><p class="muted">Load your files, then choose which keywords to import as annotation. Nothing is imported until you tick it.</p></div><${Drop} />`;
   if (!s) return top;
+  const notice = s.notice && html`<div class="wa-callout wa-callout--neutral" role="alert"><p class="wa-callout__title">The files name their markers differently</p>
+    <p class="wa-callout__body">${s.notice} Remove files of another panel, or go on if only the spelling differs.</p></div>`;
   const few = s.files.length <= LIMIT, { imported, own } = state;
   const wanted = find.trim().toLowerCase();
   const rows = s.keywords.filter((k) => (technical || !k.technical || imported[k.id])
@@ -35,7 +37,7 @@ export function Files() {
   const chosen = s.keywords.filter((k) => imported[k.id]);
   const same = (k) => k.values.every((v) => v === k.values[0]);
   const setOwn = (i, patch) => update({ own: own.map((c, j) => (j === i ? { ...c, ...patch } : c)) });
-  return html`${top}
+  return html`${top}${notice}
     <section class="stack stack--8">
       <div class="row row--split"><h2>1. Choose the keywords</h2><div class="row">
         ${technical && html`<input class="wa-field__control short" type="search" aria-label="Find a keyword" placeholder="Find a keyword" value=${find} onInput=${(e) => setFind(e.target.value)} />`}

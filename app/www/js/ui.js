@@ -108,8 +108,10 @@ export function Grip({ x, y, label, cursor, add, drag, onStep, onRemove }) {
     const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
     if (d) { e.preventDefault(); onStep(...d); }
   };
+  // Where two grips overlap, the one closer to the middle of the plot is on top: it can still move.
+  const top = 1 + Math.round(20 * (1 - 2 * Math.max(Math.abs(x - 0.5), Math.abs(y - 0.5)))) * 2 + (add ? 0 : 1);
   return html`<button type="button" class=${`grip${add ? ' grip--add' : ''}`} aria-label=${label}
-    style=${`left: ${100 * x}%; top: ${100 - 100 * y}%; cursor: ${cursor}`}
+    style=${`left: ${100 * x}%; top: ${100 - 100 * y}%; cursor: ${cursor}; z-index: ${top}`}
     onPointerDown=${dragging(drag)} onKeyDown=${key} onDblClick=${onRemove}><i></i></button>`;
 }
 
