@@ -52,6 +52,8 @@ check the calculations. How to run them is in the header of [browser.js](browser
 | C-06 | "Back to the suggested gate" brings back the first gate |
 | C-07 | All later steps count inside this gate |
 | C-08 | A gate without any cells does not stop the app |
+| C-09 | The maximum of FSC and SSC can be changed without changing the gate |
+| C-10 | A gate beyond the maximum keeps its cells until a corner is dragged inwards |
 
 ### Step 3: scales, positive and negative
 
@@ -72,6 +74,7 @@ check the calculations. How to run them is in the header of [browser.js](browser
 | S-13 | Saving walks through all markers to check |
 | S-14 | A scale set by hand stays when the cells gate changes |
 | S-15 | The settings are in the exported table |
+| S-16 | The SSC maximum can be changed on the dot plots and is shared with the other steps |
 
 ### Step 4: compensation
 

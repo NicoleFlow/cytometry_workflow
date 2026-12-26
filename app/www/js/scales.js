@@ -2,6 +2,7 @@
 import { useState } from '../vendor/htm-preact.js';
 import { html, Button, Tag, Callout, Segmented, Chip, Check, NumberField, Handle, Dots, TicksX, Overlay, Line } from './ui.js';
 import { state, update, go, scaleOf, cellValues, setScale, automatic, minimumFor, cutsChanged, sampled } from './store.js';
+import { ScatterMaximum } from './cells.js';
 import { toAxis, fromAxis, clamp, sig, fmt, histogram } from './maths.js';
 
 const BLUE = '#1D5BD6', CORAL = '#FF7A59';
@@ -57,6 +58,7 @@ function Overview() {
   const s = state.session, todo = s.markers.filter((m) => needsCheck(m.channel)), n = s.markers.length, two = s.files.length <= 2;
   return html`
     <div class="head"><div class="stack"><h1>Scales</h1><p class="muted">Each marker has its own scale, measured on the negative cells${s.files.length > 1 ? ` in ${two ? 'both' : 'all'} files. The files share it, so you can compare them.` : '.'}</p></div><${PlotType} /></div>
+    ${state.plotType === 'dot' && html`<${ScatterMaximum} channels=${[s.ssc]} />`}
     <div class="wa-callout wa-callout--info"><div class="row row--split">
       <div class="stack"><p class="wa-callout__title">${todo.length ? `${n - todo.length} of ${n} markers are ready. Check ${list(todo.map((m) => m.marker))}.` : `All ${n} markers are ready.`}</p>
         <p>${todo.length ? 'The app could not measure a scale or find a clear gap for these, so it made an estimate.' : 'You can still open any marker and change it.'}</p></div>
@@ -109,6 +111,7 @@ function Marker() {
           ${k.marker}${needsCheck(k.channel) && html`<span class="todo"><i class="key__mark"></i>Check</span>`}</button>`)}</div>`)}</nav>
     <div class="marker__plots">
       <div class="row row--split"><div class="row"><h1>${m.marker} <span class="muted" style="font-weight: 400">${m.fluorochrome}</span></h1><${Tag} tone=${tone}>${tag}<//></div><${PlotType} /></div>
+      ${state.plotType === 'dot' && html`<${ScatterMaximum} channels=${[s.ssc]} />`}
       ${s.files.map((f, i) => {
         const v = cellValues(i, channel), h = histogram(v, x);
         let positive = 0;

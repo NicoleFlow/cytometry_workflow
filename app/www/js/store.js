@@ -103,7 +103,7 @@ async function openSession(m) {
       matrices: m.applied, draft: m.applied, auto: {}, counts: null, past: [],
       ...(m.keep && state.session ? keptWork(m) : {
         imported: {}, own: [{ name: 'Group', values: m.files.map(() => '') }],
-        swapped: false, scales: {}, plotType: 'hist', pops: null, skipped: {},
+        swapped: false, scatterMax: {}, scales: {}, plotType: 'hist', pops: null, skipped: {},
       }),
     });
     takeScales(m.scales);
@@ -112,7 +112,8 @@ async function openSession(m) {
   }
 }
 
-// What stays when files are added to the open ones or removed: annotation, scales set by hand,
+// What stays when files are added to the open ones or removed: annotation, scales set by hand
+// (also the scatter maximum, which nothing here touches),
 // matrix changes that are not saved, populations. A new file gets the gates of the first file.
 function keptWork(m) {
   const { session, own, draft, matrices, scales, pops, gates } = state;
@@ -175,8 +176,13 @@ export const channelName = (channel) => {
 };
 export const isScatter = (channel) => channel === state.session.fsc || channel === state.session.ssc;
 export function scaleOf(channel) {
-  if (isScatter(channel)) return { c: null, min: 0, max: state.session.limits[channel === state.session.fsc ? 0 : 1] };
+  if (isScatter(channel)) return { c: null, min: 0, max: state.scatterMax[channel] || automaticMax(channel) };
   return state.scales[channel];
+}
+const automaticMax = (channel) => state.session.limits[channel === state.session.fsc ? 0 : 1];
+// The end of a scatter axis, for all plots and files. null goes back to the automatic one.
+export function setScatterMax(channel, max) {
+  update((s) => ({ scatterMax: { ...s.scatterMax, [channel]: max === automaticMax(channel) ? null : max } }));
 }
 
 // --- Events ---

@@ -53,4 +53,22 @@ module.exports = async ({ test, t, page, near, assert }) => {
     await t.open('Cells'); await t.button('Back to the suggested gate').click(); await t.quiet();
     assert.deepEqual(await share(), first);
   });
+  const max = (channel) => t.field(`max-${channel}`), place = async (i) => (await corner(i).boundingBox()).x;
+  await test('C-09 the maximum of FSC and SSC can be changed without changing the gate', async () => {
+    const fsc = await max('FSC-A'), ssc = await max('SSC-A'), x = await place(2), y = (await corner(3).boundingBox()).y;
+    await t.type('max-FSC-A', 2 * fsc); await t.type('max-SSC-A', 2 * ssc);
+    assert.ok((await place(2)) < x - 50); assert.ok((await corner(3).boundingBox()).y > y + 50);
+    await t.quiet(); assert.deepEqual(await share(), first);
+    for (const bad of ['0', '-5', 'abc', '']) { await t.type('max-FSC-A', bad); assert.equal(await max('FSC-A'), 2 * fsc, `"${bad}"`); }
+    await t.button('Swap axes').click(); assert.equal(await max('SSC-A'), 2 * ssc); await t.button('Swap axes').click();
+    await t.button('Back to the automatic maximum').click();
+    assert.equal(await max('FSC-A'), fsc); assert.equal(await max('SSC-A'), ssc); assert.ok(Math.abs((await place(2)) - x) < 1);
+  });
+  await test('C-10 a gate beyond the maximum keeps its cells until a corner is dragged inwards', async () => {
+    await t.type('max-FSC-A', Math.round((await max('FSC-A')) * 0.8)); await t.see('The gate reaches beyond the plot');
+    assert.deepEqual(await share(), first);
+    await t.drag(corner(2), -100, 0); await t.quiet(); assert.notDeepEqual(await share(), first);
+    await t.button('Back to the suggested gate').click(); await t.button('Back to the automatic maximum').click(); await t.quiet();
+    assert.deepEqual(await share(), first);
+  });
 };

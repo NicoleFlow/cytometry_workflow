@@ -19,7 +19,8 @@ The user flow and wireframes are in [design/](design/README.md).
 - Suggests populations if the panel has the markers for them.
 
 **What you adjust by dragging:** cofactor, minimum and cut on the axes of a plot, spillover at the
-top and right of a plot, and the gates. Numbers can be typed as well. You choose which FCS keywords
+top and right of a plot, and the gates. Numbers can be typed as well. The maximum of the
+FSC and SSC axes is a typed number, shared by all plots. You choose which FCS keywords
 become annotations.
 
 ![Handles for one marker](docs/app-one-marker.png)

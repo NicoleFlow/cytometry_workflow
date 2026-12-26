@@ -95,4 +95,14 @@ module.exports = async ({ test, t, page, examples, assert }) => {
     assert.equal(csv.length, 1 + 2 + 10 + 1); const row = csv[3].split(',');
     assert.equal(row[2], '3100'); assert.equal(row[5], '7777');
   });
+  await test('S-16 the SSC maximum can be changed on the dot plots and is shared with the other steps', async () => {
+    await t.open('Scales'); assert.equal(await page.locator('#max-SSC-A').count(), 0, 'a histogram has no SSC axis');
+    await t.button('Dot plot with SSC-A').click(); const max = 2 * (await t.field('max-SSC-A'));
+    await card(0).click(); const share = await positive();
+    await t.type('max-SSC-A', max); assert.equal(await positive(), share);
+    await t.open('Cells'); assert.equal(await t.field('max-SSC-A'), max);
+    await t.open('Plots'); await t.quiet();
+    const csv = require('child_process').execFileSync('unzip', ['-p', await t.save('Export plots'), '*scales.csv']).toString().split('\n');
+    assert.equal(Number(csv[2].split(',')[4]), max);
+  });
 };
