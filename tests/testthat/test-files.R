@@ -45,3 +45,23 @@ test_that("one file without a matrix can be used", {
   expect_equal(unname(file_events(gs, "Plain 3.fcs", "root", "FL1-A")[, 1]),
                unname(flowCore::exprs(ff)[, "FL1-A"]), tolerance = 1e-5)
 })
+
+test_that("added files keep their names and are not loaded twice", {
+  uploads <- file.path(tempdir(), c("0.fcs", "1.fcs")); file.copy(synthetic, uploads, overwrite = TRUE)
+  first <- name_uploads(uploads[1], "Tube.fcs", NULL)
+  expect_equal(basename(first), "Tube.fcs")
+  expect_length(name_uploads(uploads[1], "Tube.fcs", first), 0)
+  # The same name from another folder is another sample.
+  second <- name_uploads(uploads, c("Tube.fcs", "Tube.fcs"), first)
+  expect_equal(basename(second), "Tube (2).fcs")
+  expect_equal(load_files(c(first, second))$files, c("Tube.fcs", "Tube (2).fcs"))
+})
+
+test_that("added files get their stored matrix, open files keep theirs", {
+  one <- load_files(synthetic[2]); both <- load_files(synthetic)
+  changed <- one$matrices; changed[[1]][1, 2] <- 0.123
+  kept <- keep_matrices(both, one, changed)
+  expect_equal(names(kept), names(both$matrices))
+  expect_equal(kept[[1]], both$matrices[[1]])
+  expect_equal(kept[[2]], changed[[1]])
+})

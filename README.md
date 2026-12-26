@@ -11,6 +11,7 @@ The user flow and wireframes are in [design/](design/README.md).
 
 **What it does by itself**
 
+- Reads one or more files of the same panel. Files can be added or removed later, and settings stay.
 - Reads the compensation matrix stored in each file and applies it.
 - Suggests a gate that leaves out debris.
 - Measures an arcsinh cofactor, a minimum and a positive/negative cut for every marker, shared

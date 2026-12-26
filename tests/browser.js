@@ -5,8 +5,11 @@
 // the ones R counts afterwards.
 const { chromium } = require('playwright');
 const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
 
 const url = process.env.APP_URL || 'http://127.0.0.1:7788';
+const examples = path.join(__dirname, '..', 'test_data');
 const files = process.argv.slice(2);
 
 (async () => {
@@ -93,6 +96,14 @@ const files = process.argv.slice(2);
     await page.getByRole('button', { name: 'Save matrix' }).click(); await quiet();
   });
   const tree = () => texts('.tree td.num');
+  // The browser compensates with 32-bit numbers, so a cell exactly on the edge of a gate can fall on
+  // the other side in R. Up to two cells per count, and the last digit of a percentage, may differ.
+  const agree = (a, b, name) => {
+    const numbers = (list) => list.flat().join(' ; ').replace(/,/g, '').match(/[\d.]+( %)?/g);
+    const A = numbers(a), B = numbers(b);
+    assert.equal(A.length, B.length, name);
+    A.forEach((v, i) => assert.ok(Math.abs(parseFloat(v) - parseFloat(B[i])) <= (v.endsWith('%') ? 0.11 : 2), `${name}: ${v} and ${B[i]}`));
+  };
   await step('every gate type gives the same counts in the browser and in R', async () => {
     await open('Populations'); await quiet();
     await page.locator('.tree .item').nth(2).click();
@@ -101,7 +112,7 @@ const files = process.argv.slice(2);
       await hold(page.getByLabel(grip).first(), -25, 15);
       const preview = [await tree(), await texts('.pops__gate section .num')];
       await page.mouse.up(); await quiet();
-      assert.deepEqual([await tree(), await texts('.pops__gate section .num')], preview, type);
+      agree([await tree(), await texts('.pops__gate section .num')], preview, type);
     }
   });
   await step('a polygon keeps its cells when the scale changes', async () => {
@@ -140,6 +151,60 @@ const files = process.argv.slice(2);
       assert.equal(download.suggestedFilename(), name);
       if (process.env.SAVE_TO) await download.saveAs(`${process.env.SAVE_TO}/${name}`);
     }
+  });
+  await step('files can be added one after another, and the work so far stays', async () => {
+    const own = files.length ? files : fs.readdirSync(examples).filter((f) => f.endsWith('.fcs')).sort().map((f) => path.join(examples, f));
+    if (own.length < 2) return;
+    const loaded = () => texts('.loaded li:not(.loaded__all)');
+    const add = async (list, n) => {
+      const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: /^(Choose|Add) files$/ }).click()]);
+      await chooser.setFiles(list);
+      await page.locator('.loaded li:not(.loaded__all)').nth(n - 1).waitFor(); await quiet();
+      assert.equal((await loaded()).length, n);
+    };
+    await open('Files');
+    await page.getByRole('button', { name: 'Remove all' }).click();
+    await page.getByText('Try it with the synthetic files').waitFor();
+    await add([own[0]], 1);
+    await page.getByLabel('Import Date').check();
+    await page.getByLabel(/^Group for/).first().fill('A');
+    await open('Cells');
+    await hold(page.getByLabel(/^Corner 1 of the cells gate/).first(), 40, -20); await page.mouse.up(); await quiet();
+    const share = (await texts('main section .num'))[0];
+    await open('Scales'); await page.locator('.card').first().click();
+    await page.locator('#cofactor').fill('2,500'); await page.locator('#cofactor').press('Enter');
+    await open('Compensation');
+    await page.locator('#spill-xy').fill('7'); await page.locator('#spill-xy').press('Enter');
+    await page.getByRole('button', { name: 'Save matrix' }).click(); await quiet();
+    await open('Populations'); await quiet();
+    await page.getByRole('button', { name: /^Add a population inside/ }).click();
+    await page.locator('#pop-name').fill('Mine'); await quiet();
+    const before = (await tree()).slice();
+
+    await open('Files');
+    await add([own[1]], 2);
+    assert.ok(await page.getByLabel('Import Date').isChecked());
+    assert.deepEqual(await page.getByLabel(/^Group for/).evaluateAll((a) => a.map((e) => e.value)), ['A', '']);
+    await open('Cells'); assert.equal((await texts('main section .num'))[0], share);
+    await open('Scales'); await page.locator('.card').first().click(); assert.equal(await field('cofactor'), 2500);
+    await open('Compensation'); assert.equal(await field('spill-xy'), 7);
+    await page.locator('select').first().selectOption({ index: 1 }); assert.notEqual(await field('spill-xy'), 7);
+    await open('Populations'); await quiet();
+    await page.locator('.tree .item', { hasText: 'Mine' }).waitFor();
+    assert.equal((await tree()).length, 2 * before.length);
+    // The export needs one gate, one matrix and one annotation per file.
+    await open('Plots'); await quiet();
+    await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.getByRole('button', { name: 'Export plots' }).click()]);
+
+    await open('Files');
+    const [again] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: 'Add files' }).click()]);
+    await again.setFiles([own[1]]);
+    await page.getByText('is already loaded').waitFor();
+    await page.getByRole('button', { name: 'Close' }).click();
+    assert.equal((await loaded()).length, 2);
+    await page.getByRole('button', { name: /^Remove / }).first().click();
+    await page.waitForFunction(() => document.querySelectorAll('.loaded li').length === 1); await quiet();
+    await add([own[0]], 2);
   });
   assert.deepEqual(errors, []);
   await browser.close();

@@ -83,6 +83,11 @@ main { max-width: 1680px; margin: 0 auto; padding: 24px; display: flex; flex-dir
 
 /* Files */
 .drop { border: 1.5px dashed var(--line-strong); border-radius: var(--radius-md); background: var(--surface); padding: 16px 24px; }
+.loaded { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; list-style: none; margin: 12px 0 0; padding: 0; }
+.loaded li { display: flex; align-items: center; gap: 2px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); padding-left: 10px; font-size: 14px; }
+.loaded li > button:not(.wa-btn) { width: 32px; height: 32px; border: 0; background: none; color: inherit; font: inherit; font-size: 18px; cursor: pointer; }
+.loaded li > button:not(.wa-btn):hover { color: var(--primary); }
+.loaded .loaded__all { border: 0; background: none; padding: 0; }
 .drop--over { border-color: var(--primary); background: var(--primary-soft); }
 .wa-table .tight th, .wa-table .tight td, .wa-table.tight th, .wa-table.tight td { padding-top: 8px; padding-bottom: 8px; }
 .wa-table td { overflow-wrap: anywhere; }

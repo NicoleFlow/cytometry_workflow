@@ -1,20 +1,24 @@
 // Step 1: load files, choose keywords, check the annotation.
 import { useState } from '../vendor/htm-preact.js';
 import { html, Button, Check } from './ui.js';
-import { state, update, go, ask, chooseFiles } from './store.js';
+import { state, update, go, ask, chooseFiles, removeFiles } from './store.js';
 
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 function Drop() {
-  const [over, setOver] = useState(false), s = state.session;
+  const [over, setOver] = useState(false), s = state.session, n = s ? s.files.length : 0;
   const stop = (e, on) => { e.preventDefault(); setOver(on); };
+  const loaded = s && `${count(n, 'file', 'files')} loaded${n > 1 ? `, ${n === 2 ? 'both' : 'all'} with the same ${s.markers.length} markers` : ` with ${s.markers.length} markers`}.`;
   return html`<div class=${`drop${over ? ' drop--over' : ''}`} onDragOver=${(e) => stop(e, true)} onDragLeave=${(e) => stop(e, false)}
       onDrop=${(e) => { stop(e, false); if (e.dataTransfer.files.length) chooseFiles(e.dataTransfer.files); }}>
-    <div class="row row--split"><div><h2>Drop FCS files here</h2>
-      <p class="muted">${s ? `${count(s.files.length, 'file', 'files')} loaded${s.files.length > 1 ? `, ${s.files.length === 2 ? 'both' : 'all'} with the same ${s.markers.length} markers` : ` with ${s.markers.length} markers`}. New files replace them.`
-        : 'Load files of the same panel together. They stay on this computer.'}</p></div>
-      <div class="row">${s ? null : html`<${Button} kind="text" onClick=${() => ask('example', {}, 'Reading the files')}>Try it with the synthetic files<//>`}
-      <${Button} kind=${s ? 'secondary' : 'primary'} onClick=${() => chooseFiles()}>Choose files<//></div></div>
+    <div class="row row--split"><div><h2>${s && !s.example ? 'Drop more FCS files here' : 'Drop FCS files here'}</h2>
+      <p class="muted">${s ? `${loaded} ${s.example ? 'Your own files replace the synthetic ones.' : 'New files are added to the list.'}`
+        : 'Load files of the same panel, all at once or one after another. They stay on this computer.'}</p></div>
+      <div class="row">${s ? null : html`<${Button} kind="text" disabled=${!!state.busy} onClick=${() => ask('example', {}, 'Reading the files')}>Try it with the synthetic files<//>`}
+      <${Button} kind=${s ? 'secondary' : 'primary'} disabled=${!!state.busy} onClick=${() => chooseFiles()}>${s && !s.example ? 'Add files' : 'Choose files'}<//></div></div>
+    ${s && html`<ul class="loaded" aria-label="Loaded files">${s.files.map((f) => html`<li key=${f.name}>${f.title}
+        <button type="button" aria-label=${`Remove ${f.title}`} title="Remove" disabled=${!!state.busy} onClick=${() => removeFiles([f.name])}>×</button></li>`)}
+      ${n > 1 && html`<li class="loaded__all"><${Button} kind="text" disabled=${!!state.busy} onClick=${() => removeFiles(s.files.map((f) => f.name))}>Remove all<//></li>`}</ul>`}
   </div>`;
 }
 
