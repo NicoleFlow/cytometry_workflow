@@ -34,8 +34,9 @@ read_population <- function(p) {
 # Everything export.R needs.
 read_state <- function(data, now) {
   annotation <- data.frame(file = now$loaded$files)
-  for (column in data$annotation) annotation[[column$name]] <- as.character(unlist(column$values))
-  names(annotation) <- make.unique(names(annotation), sep = " ")
+  # Two columns can have the same name, for example a keyword and a column of the user.
+  for (column in data$annotation) annotation[[ncol(annotation) + 1]] <- as.character(unlist(column$values))
+  names(annotation) <- make.unique(c("file", vapply(data$annotation, `[[`, "", "name")), sep = " ")
   field <- function(name, missing) vapply(data$scales, function(s) if (is.null(s[[name]])) missing else s[[name]], missing)
   list(annotation = annotation, matrices = now$matrices, cells = now$corners,
        scales = data.frame(channel = field("channel", ""), label = field("label", ""),

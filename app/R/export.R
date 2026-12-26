@@ -16,11 +16,12 @@ export_plots <- function(gs, state, folder = tempfile("export")) {
   number <- 0
   for (plot in state$plots) {
     number <- number + 1
-    for (file in files) {
+    for (i in seq_along(files)) {
+      file <- files[i]
       shown <- stats::setNames(plot$populations, names_of[plot$populations])
       p <- draw_plot(gs, file, plot$parent, plot$x, plot$y, shown, state$scales)
-      name <- sprintf("%02d %s - %s.png", number, paste(names(shown), collapse = ", "),
-                      tools::file_path_sans_ext(file))
+      name <- sprintf("%02d %s - %s.png", number, shorten(paste(names(shown), collapse = ", "), 80),
+                      shorten(tools::file_path_sans_ext(file), 120, i))
       ggplot2::ggsave(file.path(folder, safe_file_name(name)), p, width = 5, height = 5, dpi = 200)
     }
   }
@@ -31,7 +32,11 @@ export_plots <- function(gs, state, folder = tempfile("export")) {
   out
 }
 
-safe_file_name <- function(x) gsub('[/\\\\:*?"<>|]', "_", x)
+# ggsave() reads % in a file name as the start of a page number.
+safe_file_name <- function(x) gsub('[/\\\\:*?"<>|%]', "_", x)
+# File names can't be longer than 255 bytes. number keeps shortened names apart.
+shorten <- function(x, length, number = NULL)
+  if (nchar(x) <= length) x else paste(c(trimws(substr(x, 1, length)), number), collapse = " ")
 
 # Names for a GatingSet: no slash, and different within one parent.
 population_names <- function(populations) {
@@ -181,7 +186,7 @@ analysis_script <- function(loaded, state) {
     "for (i in seq_along(plots)) for (f in files) {",
     "  p <- plots[[i]]",
     "  image <- draw_plot(gs, f, p$parent, p$x, p$y, p$populations, scales)",
-    '  ggsave(file.path(plot_folder, sprintf("%02d %s.png", i, tools::file_path_sans_ext(f))), image,',
+    '  ggsave(file.path(plot_folder, sprintf("%02d %s.png", i, gsub("%", "_", tools::file_path_sans_ext(f)))), image,',
     "         width = 5, height = 5, dpi = 200)",
     "}")
 }

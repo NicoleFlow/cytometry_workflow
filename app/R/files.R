@@ -8,6 +8,7 @@
 #   matrices   one compensation matrix per file, as stored in the file
 #   stored     which files have a matrix
 #   fsc, ssc   scatter channels
+#   notice     what the user should know about the files, or ""
 load_files <- function(paths) {
   bad <- !grepl("\\.fcs$", paths, ignore.case = TRUE)
   if (any(bad)) stop("The app reads FCS files. It can't read ",
@@ -19,31 +20,63 @@ load_files <- function(paths) {
   # Raw values: no transformation, and no cutting of bright events.
   frames <- lapply(paths, function(path) tryCatch(
     flowWorkspace::load_cytoframe_from_fcs(path, transformation = FALSE, truncate_max_range = FALSE),
-    error = function(e) stop(basename(path), " could not be read. ", conditionMessage(e), call. = FALSE)))
+    error = function(e) stop(basename(path), " could not be read. ",
+                             gsub(path, basename(path), conditionMessage(e), fixed = TRUE), call. = FALSE)))
   names(frames) <- basename(paths)
-  sets <- lapply(frames, flowCore::colnames)
-  other <- !vapply(sets, setequal, TRUE, sets[[1]])
-  if (any(other)) stop("Load files with the same channels together. ",
-                       paste(names(frames)[other], collapse = ", "), " has other channels than ",
-                       names(frames)[1], ".", call. = FALSE)
   empty <- vapply(frames, nrow, 0) == 0
   if (any(empty)) stop(paste(names(frames)[empty], collapse = ", "), " has no events.", call. = FALSE)
+  described <- lapply(frames, describe_channels)
+  check_same_channels(described)
+  stored <- lapply(frames, stored_matrix)
+  # Channels that are not in every file, such as Time, are not needed.
+  common <- Reduce(intersect, lapply(frames, flowCore::colnames))
+  frames <- lapply(frames, function(cf) if (ncol(cf) > length(common)) cf[, common] else cf)
   cs <- flowWorkspace::cytoset(frames)
 
-  channels <- describe_channels(frames[[1]])
+  channels <- described[[1]][described[[1]]$channel %in% common, ]
   markers <- marker_channels(channels)
-  if (!nrow(markers)) stop("The files have no fluorescence channels.", call. = FALSE)
   # One range for all markers. Some software writes the highest value of each channel as its
   # range, so a single dim channel says little about the instrument.
   markers$range <- max(markers$range)
-  stored <- lapply(frames, stored_matrix)
-  detectors <- coupled_channels(markers$channel, stored)
+  detectors <- intersect(coupled_channels(markers$channel, stored), common)
   extra <- setdiff(detectors, markers$channel)
   list(cs = cs, files = names(frames), markers = markers, detectors = detectors,
        detector_names = c(markers$marker, channels$marker[match(extra, channels$channel)]),
        stored = !vapply(stored, is.null, TRUE),
        matrices = lapply(stored, restrict_matrix, detectors),
-       fsc = scatter_channel(channels, "fsc"), ssc = scatter_channel(channels, "ssc"))
+       fsc = scatter_channel(channels, "fsc"), ssc = scatter_channel(channels, "ssc"),
+       notice = marker_differences(described, markers))
+}
+
+# Files are compared on the same axes, so they need the same scatter and marker channels.
+check_same_channels <- function(described) {
+  used <- lapply(names(described), function(file) {
+    d <- described[[file]]
+    c(marker_channels(d)$channel, scatter_channel(d, "fsc", file), scatter_channel(d, "ssc", file))
+  })
+  if (length(used[[1]]) == 2) stop("The files have no fluorescence channels.", call. = FALSE)
+  for (i in seq_along(used)[-1]) {
+    extra <- setdiff(used[[i]], used[[1]]); missing <- setdiff(used[[1]], used[[i]])
+    if (!length(extra) && !length(missing)) next
+    stop("Load files with the same channels together. ", names(described)[i], " differs from ", names(described)[1], ": ",
+         paste(c(if (length(missing)) paste("it has no", paste(missing, collapse = ", ")),
+                 if (length(extra)) paste("only it has", paste(extra, collapse = ", "))), collapse = ", and "),
+         ".", call. = FALSE)
+  }
+}
+
+# The app names a channel after the marker in the first file. Says where other files disagree, for
+# example when tubes with different panels are loaded together.
+marker_differences <- function(described, markers) {
+  first <- names(described)[1]
+  parts <- unlist(lapply(names(described)[-1], function(file) {
+    here <- described[[file]]$marker[match(markers$channel, described[[file]]$channel)]
+    other <- which(normalise_name(here) != normalise_name(markers$marker))
+    if (length(other)) paste0(file, ": ", paste0(here[other], " instead of ", markers$marker[other], collapse = ", "))
+  }))
+  if (!length(parts)) return("")
+  paste0("The app uses the marker names of ", first, ". On the same channels, other files have other markers. ",
+         paste(parts, collapse = ". "), ".")
 }
 
 # Shiny renames uploads. This copies them to a new folder under their own names and returns the
@@ -129,9 +162,9 @@ marker_channels <- function(channels) {
   d
 }
 
-scatter_channel <- function(channels, type) {
+scatter_channel <- function(channels, type, file = "The file") {
   d <- channels[channels$type == type, ]
-  if (!nrow(d)) stop("The files have no ", toupper(type), " channel.", call. = FALSE)
+  if (!nrow(d)) stop(file, " has no ", toupper(type), " channel.", call. = FALSE)
   d$channel[order(match(d$measure, c("area", "height", "width")))][1]
 }
 

@@ -62,6 +62,8 @@ analysis as a script that gives the same counts without the app.
 
 ### Tests
 
+[tests/TEST_CASES.md](tests/TEST_CASES.md) lists the test cases for every step.
+
 ```sh
 Rscript tests/run.R                                   # needs testthat
 Rscript -e 'shiny::runApp("app", port = 7788)' &      # then, with Playwright:

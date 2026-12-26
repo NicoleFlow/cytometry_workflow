@@ -55,7 +55,7 @@ server <- function(input, output, session) {
     limit <- min(max_events_per_file, floor(max_events / length(loaded$files)))
     events <- lapply(loaded$files, function(f) events_to_draw(loaded, f, limit))
     totals <- count_populations(gs)["root", ]
-    tell("session", keep = keep, example = example,
+    tell("session", keep = keep, example = example, notice = loaded$notice,
          events = offer("events", unlist(lapply(events, `[[`, "bytes")), "application/octet-stream"),
          files = lapply(seq_along(loaded$files), function(i) list(
            name = loaded$files[i], total = totals[[i]], shown = events[[i]]$shown,

@@ -17,7 +17,7 @@
 scatter_limits <- function(gs, fsc, ssc) {
   top <- function(channel) max(vapply(flowWorkspace::sampleNames(gs), function(f)
     quantile_of(file_events(gs, f, "root", channel)[, 1], 0.995), 0))
-  limits <- c(top(fsc), top(ssc)) * 1.1
+  limits <- pmax(c(top(fsc), top(ssc)), 1) * 1.1
   stats::setNames(signif(limits, 2), c(fsc, ssc))
 }
 
@@ -30,6 +30,7 @@ suggest_cells <- function(gs, fsc, ssc, limits) {
   d <- axis_density(size)
   peaks <- find_peaks(d, min_height = 0.02)
   main <- peaks[which.max(d$y[peaks])]
+  if (!length(main)) return(cbind(x = c(0, 0.97, 0.97, 0) * limits[[fsc]], y = c(0, 0, 0.97, 0.97) * limits[[ssc]]))
   small <- peaks[d$x[peaks] < 0.4 * d$x[main]]
   from <- d$x[main] / 3
   if (length(small)) {

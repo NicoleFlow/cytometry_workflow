@@ -65,3 +65,40 @@ test_that("added files get their stored matrix, open files keep theirs", {
   expect_equal(kept[[1]], both$matrices[[1]])
   expect_equal(kept[[2]], changed[[1]])
 })
+
+test_that("only the channels the app uses have to be the same", {
+  folder <- tempdir()
+  two <- flowCore::read.FCS(synthetic[2], transformation = FALSE, truncate_max_range = FALSE)
+  save <- function(ff, name) { p <- file.path(folder, name); suppressWarnings(flowCore::write.FCS(ff, p)); p }
+  no_time <- save(two[, rev(setdiff(flowCore::colnames(two), "Time"))], "no time.fcs")
+  loaded <- load_files(c(synthetic[1], no_time))
+  expect_false("Time" %in% flowCore::colnames(loaded$cs))
+  expect_equal(loaded$notice, "")
+  expect_equal(nrow(loaded$markers), 10)
+  full <- load_files(synthetic)
+  a <- flowCore::exprs(loaded$cs[[2]]); b <- flowCore::exprs(full$cs[[2]])
+  expect_equal(a[, "FL9-A"], b[, "FL9-A"], tolerance = 1e-6)
+  expect_equal(unname(loaded$matrices[[2]]), unname(full$matrices[[2]]), tolerance = 1e-6)
+
+  fewer <- save(two[, !grepl("^FL3-", flowCore::colnames(two))], "fewer.fcs")
+  expect_error(load_files(c(synthetic[1], fewer)), "fewer.fcs differs from .*: it has no FL3-A")
+  expect_error(load_files(c(fewer, synthetic[1])), "only it has FL3-A")
+})
+
+test_that("other markers on the same channels are reported, another spelling is not", {
+  described <- list(a = data.frame(channel = c("FL1-A", "FL2-A"), marker = c("CD19", "HLA-DR")),
+                    b = data.frame(channel = c("FL2-A", "FL1-A"), marker = c("HLA DR", "cd19")),
+                    c = data.frame(channel = c("FL1-A", "FL2-A"), marker = c("CD19", "CD3")))
+  markers <- described$a
+  expect_equal(marker_differences(described[1:2], markers), "")
+  expect_match(marker_differences(described, markers), "c: CD3 instead of HLA-DR", fixed = TRUE)
+})
+
+test_that("a file with one event does not stop the app", {
+  two <- flowCore::read.FCS(synthetic[2], transformation = FALSE, truncate_max_range = FALSE)
+  path <- file.path(tempdir(), "one.fcs"); suppressWarnings(flowCore::write.FCS(two[1, ], path))
+  loaded <- load_files(path); gs <- compensated_gating_set(loaded)
+  corners <- suggest_cells(gs, "FSC-A", "SSC-A", scatter_limits(gs, "FSC-A", "SSC-A"))
+  expect_true(all(is.finite(corners)))
+  expect_equal(nrow(corners), 4)
+})

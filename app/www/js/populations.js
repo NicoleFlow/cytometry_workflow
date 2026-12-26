@@ -145,7 +145,7 @@ function Editor({ pop, rows }) {
   return html`
     <div class="wa-card panel" style="gap: 16px">
       <div class="fields"><div class="wa-field"><label class="wa-field__label" for="pop-name">Name</label>
-          <input id="pop-name" class="wa-field__control" type="text" value=${pop.name} onInput=${(e) => { const v = e.target.value; edit((d) => { d.pops.find((p) => p.id === pop.id).name = v; }, { send: false }); sendPopulations(); }} />
+          <input id="pop-name" class="wa-field__control" type="text" maxlength="80" value=${pop.name} onInput=${(e) => { const v = e.target.value; edit((d) => { d.pops.find((p) => p.id === pop.id).name = v; }, { send: false }); sendPopulations(); }} />
           ${(twice || !pop.name.trim()) && html`<p class="wa-field__hint" role="status">${twice ? 'Another population here has this name.' : 'Give it a name.'}</p>`}</div>
         <${Select} id="pop-parent" label="Inside" value=${pop.parent} options=${parents} onChange=${(v) => edit((d) => d.pops.forEach((p) => { if (p.g === pop.g) p.parent = v; }))} />
         <${Select} id="pop-x" label="X-axis" value=${gate.x} options=${channels} onChange=${(v) => setAxis('x', v)} />
