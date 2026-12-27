@@ -14,13 +14,15 @@ and wrote the code, the tests and this README.
 - The design focus: adjusting scales and compensation costs the most effort today, and scales come first.
 - How adjusting works: scales and compensation are set with handles on the plot axes instead of
   sliders, and the full compensation matrix is on the page.
+- One scale per marker, shared by all files, as Claude had recommended.
 - That the user picks which FCS keywords become annotations.
+- Simulated files with the same markers for this repository, instead of the measured ones.
 - That tests must cover every workflow step.
 
 **Claude proposed, Nicole approved**
 
 - Grouping the 13 steps into six screens, approved with the wireframes.
-- One scale per marker, shared by all files, and measured again when files are added or removed.
+- Measuring the automatic scales again when files are added or removed.
 
 **Claude decided**
 
