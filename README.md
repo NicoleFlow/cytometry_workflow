@@ -1,6 +1,40 @@
 # cytometry_workflow
 Create a cytometry workflow that reduces effort for data preprocessing
 
+## How this was built
+
+I set the requirements and made the product decisions. Claude, an AI model, proposed solutions and
+wrote the code, the tests and this README.
+
+**I decided**
+
+- What the app is for: less preprocessing, automatic scaling, and use by non-experts.
+- The 13 workflow steps it covers, listed under [Current state](#current-state-the-workflow-as-r-scripts).
+- The order of work: R scripts of today's workflow first, then wireframes, then the app.
+- The design focus: adjusting scales and compensation costs me the most effort today, and scales come first.
+- How adjusting works: scales and compensation are set with handles on the plot axes instead of
+  sliders, and the full compensation matrix is on the page.
+- The goal of the automatic scale: negatives equally wide for every marker, and all cells on the axis.
+- One scale per marker, shared by all files, as Claude had recommended.
+- That the user picks which FCS keywords become annotations.
+- Simulated files with the same markers for this repository, instead of the measured ones.
+- That tests must cover every workflow step.
+
+**Claude proposed, I approved**
+
+- Grouping the 13 steps into six screens, approved with the wireframes.
+- Measuring the automatic scales again when files are added or removed.
+
+**Claude decided**
+
+- The formulas that work towards my goal for the automatic scale, and the rules for marking a marker "Check". I reviewed one
+  result, the CD19 cut, and found it plausible.
+- The individual test cases, and Shiny as the framework.
+
+**A mistake I caught:** in Claude's first version of the app, opening a second file replaced the first.
+I noticed when trying the app. Files now add up
+([PR 5](https://github.com/NicoleFlow/cytometry_workflow/pull/5)), and test cases F-04 and F-18 cover it.
+
 ## The app
 
 A Shiny app that takes FCS files to gated populations in six steps: Files, Cells, Scales,
