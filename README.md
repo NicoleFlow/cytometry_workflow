@@ -27,8 +27,9 @@ wrote the code, the tests and this README.
 
 **Claude decided**
 
-- The formulas that work towards my goal for the automatic scale, and the rules for marking a marker "Check". I reviewed one
-  result, the CD19 cut, and found it plausible.
+- The formulas that work towards my goal for the automatic scale, and the rules for marking a marker
+  "Check". I checked the automatic scales for every marker in both synthetic and both Beckman Coulter
+  files. I only needed to adjust markers that the app had marked "Check".
 - The individual test cases, and Shiny as the framework.
 
 **A mistake I caught:** in Claude's first version of the app, opening a second file replaced the first.
@@ -45,11 +46,13 @@ The user flow and wireframes are in [design/](design/README.md).
 
 **What it does by itself**
 
-- Reads one or more files of the same panel. Files can be added or removed later, and settings stay.
+- Reads one or more files of the same panel. Files can be added or removed later. What you set by hand
+  stays, and the automatic scales and cuts are measured again.
 - Reads the compensation matrix stored in each file and applies it.
 - Suggests a gate that leaves out debris.
 - Measures an arcsinh cofactor, a minimum and a positive/negative cut for every marker, shared
-  by all files. Markers it could not measure are marked "Check".
+  by all files. A marker is marked "Check" if it has too few negative cells to measure, if there is
+  no clear gap between negative and positive, or if the shared cut does not suit one of the files.
 - Suggests populations if the panel has the markers for them.
 
 **What you adjust by dragging:** cofactor, minimum and cut on the axes of a plot, the maximum of the
