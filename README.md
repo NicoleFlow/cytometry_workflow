@@ -46,11 +46,13 @@ The user flow and wireframes are in [design/](design/README.md).
 
 **What it does by itself**
 
-- Reads one or more files of the same panel. Files can be added or removed later, and settings stay.
+- Reads one or more files of the same panel. Files can be added or removed later. What you set by hand
+  stays, and the automatic scales and cuts are measured again.
 - Reads the compensation matrix stored in each file and applies it.
 - Suggests a gate that leaves out debris.
 - Measures an arcsinh cofactor, a minimum and a positive/negative cut for every marker, shared
-  by all files. Markers it could not measure are marked "Check".
+  by all files. A marker is marked "Check" if it has too few negative cells to measure, if there is
+  no clear gap between negative and positive, or if the shared cut does not suit one of the files.
 - Suggests populations if the panel has the markers for them.
 
 **What you adjust by dragging:** cofactor, minimum and cut on the axes of a plot, the maximum of the
