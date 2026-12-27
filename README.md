@@ -27,8 +27,9 @@ wrote the code, the tests and this README.
 
 **Claude decided**
 
-- The formulas that work towards my goal for the automatic scale, and the rules for marking a marker "Check". I reviewed one
-  result, the CD19 cut, and found it plausible.
+- The formulas that work towards my goal for the automatic scale, and the rules for marking a marker
+  "Check". I checked the automatic scales for every marker in both synthetic and both Beckman Coulter
+  files. I only needed to adjust markers that the app had marked "Check".
 - The individual test cases, and Shiny as the framework.
 
 **A mistake I caught:** in Claude's first version of the app, opening a second file replaced the first.
