@@ -14,6 +14,7 @@ wrote the code, the tests and this README.
 - The design focus: adjusting scales and compensation costs me the most effort today, and scales come first.
 - How adjusting works: scales and compensation are set with handles on the plot axes instead of
   sliders, and the full compensation matrix is on the page.
+- The goal of the automatic scale: negatives equally wide for every marker, and all cells on the axis.
 - One scale per marker, shared by all files, as Claude had recommended.
 - That the user picks which FCS keywords become annotations.
 - Simulated files with the same markers for this repository, instead of the measured ones.
@@ -26,8 +27,8 @@ wrote the code, the tests and this README.
 
 **Claude decided**
 
-- The rules for the automatic scale and for marking a marker "Check". I reviewed one result, the CD19
-  cut, and found it plausible.
+- The formulas that work towards my goal for the automatic scale, and the rules for marking a marker "Check". I reviewed one
+  result, the CD19 cut, and found it plausible.
 - The individual test cases, and Shiny as the framework.
 
 **A mistake I caught:** in Claude's first version of the app, opening a second file replaced the first.
