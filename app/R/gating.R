@@ -21,25 +21,39 @@ scatter_limits <- function(gs, fsc, ssc) {
   stats::setNames(signif(limits, 2), c(fsc, ssc))
 }
 
-# Suggested gate on forward and side scatter that leaves out debris: small events with low
-# side scatter, separated from the cells by a dip. Without a dip the gate starts at a third
-# of the main peak. Returns the four corners.
-suggest_cells <- function(gs, fsc, ssc, limits) {
+# Suggested gate on forward and side scatter that leaves out debris: small events, separated from
+# the cells by a dip. They are debris if they are dark, which means that their brightest marker is
+# less than a fifth of what it is in larger events, or if they are less than 0.4 times the size of
+# the main peak of cells. Without debris the gate starts at a third of the main peak. Returns the
+# four corners.
+suggest_cells <- function(gs, fsc, ssc, limits, markers = character()) {
   size <- lapply(flowWorkspace::sampleNames(gs), function(f)
     file_events(gs, f, "root", fsc)[, 1] / limits[[fsc]])
   d <- axis_density(size)
   peaks <- find_peaks(d, min_height = 0.02)
-  main <- peaks[which.max(d$y[peaks])]
-  if (!length(main)) return(cbind(x = c(0, 0.97, 0.97, 0) * limits[[fsc]], y = c(0, 0, 0.97, 0.97) * limits[[ssc]]))
-  small <- peaks[d$x[peaks] < 0.4 * d$x[main]]
-  from <- d$x[main] / 3
-  if (length(small)) {
-    between <- max(small):main
-    from <- d$x[between[which.min(d$y[between])]]
-  }
+  if (!length(peaks)) return(cbind(x = c(0, 0.97, 0.97, 0) * limits[[fsc]], y = c(0, 0, 0.97, 0.97) * limits[[ssc]]))
+  ends <- d$x[find_valleys(d, peaks)]
+  debris <- 0                                    # number of peaks that are debris
+  while (debris < length(ends) && d$x[peaks[debris + 1]] < 0.7 * d$x[peaks[debris + 2]] &&
+         is_dark(gs, fsc, markers, c(0, ends)[debris + 1:2] * limits[[fsc]])) debris <- debris + 1
+  cells <- seq_along(peaks) > debris
+  main <- peaks[cells][which.max(d$y[peaks[cells]])]
+  debris <- max(debris, sum(d$x[peaks] < 0.4 * d$x[main]))
+  from <- if (debris) ends[debris] else d$x[main] / 3
   x <- signif(c(from, 0.97) * limits[[fsc]], 3)
   y <- signif(c(0, 0.97) * limits[[ssc]], 3)
   cbind(x = x[c(1, 2, 2, 1)], y = y[c(1, 1, 2, 2)])
+}
+
+# Whether the events between two sizes are dark compared with the larger ones.
+is_dark <- function(gs, fsc, markers, sizes) {
+  if (!length(markers)) return(FALSE)
+  events <- do.call(rbind, lapply(flowWorkspace::sampleNames(gs), file_events, gs = gs,
+                                  population = "root", channels = c(fsc, markers)))
+  brightest <- function(rows) max(apply(events[rows, markers, drop = FALSE], 2, stats::median))
+  larger <- events[, fsc] >= sizes[2]
+  small <- events[, fsc] >= sizes[1] & !larger
+  any(small) && any(larger) && brightest(small) < 0.2 * brightest(larger)
 }
 
 set_cells <- function(gs, corners, fsc, ssc) {

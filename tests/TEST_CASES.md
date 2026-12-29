@@ -147,6 +147,7 @@ check the calculations. How to run them is in the header of [browser.js](browser
 | test-gating.R | Compensation matches flowCore and removes the simulated spillover |
 | test-gating.R | A singular matrix is refused with an explanation |
 | test-gating.R | The suggested gate removes debris and keeps cells |
+| test-gating.R | Debris close to the cells is found by its darkness, lymphocytes are kept |
 | test-gating.R | Counts match a direct calculation |
 | test-gating.R | The exported script gives the same counts and plots as the app |
 | test-scaling.R | Cofactor, minimum and cut follow the data |
@@ -154,6 +155,11 @@ check the calculations. How to run them is in the header of [browser.js](browser
 | test-scaling.R | Dim positive cells in one file do not widen the scale |
 | test-scaling.R | What can't be measured is reported |
 | test-scaling.R | A middle peak counts as background only with high side scatter |
+| test-scaling.R | A marker is to be checked when the app could not decide by itself |
+| test-scaling.R | Dim cells with high side scatter may only glow |
+| test-scaling.R | Cells pushed below zero by the matrix are not taken for the negatives |
+| test-scaling.R | Negatives can lie a little above zero |
+| test-scaling.R | Positive cells close to zero are not taken for the negatives |
 | test-scaling.R | Empty and constant channels do not stop the app |
 | test-scaling.R | Axis positions can be reversed |
 

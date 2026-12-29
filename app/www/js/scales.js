@@ -8,9 +8,8 @@ import { toAxis, fromAxis, clamp, sig, fmt, histogram } from './maths.js';
 const BLUE = '#1D5BD6', CORAL = '#FF7A59';
 const list = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
 
-// What the app could not decide by itself.
-const open = (a) => a.sd == null || a.basis === 'estimate' || a.disagree.length > 0;
-export const needsCheck = (channel) => state.scales[channel].by === 'auto' && open(state.auto[channel]);
+// What the app could not decide by itself. The rule is needs_check() in R/scaling.R.
+export const needsCheck = (channel) => state.scales[channel].by === 'auto' && state.auto[channel].check;
 
 // One sentence on the state of a scale: [ok, title, explanation].
 function judge(channel) {
@@ -24,6 +23,8 @@ function judge(channel) {
   if (x.by === 'auto') {
     if (a.sd == null) return [false, 'Too few negatives to measure', `The app used the starting cofactor, ${fmt(x.c)}. Check the cut too: it is an estimate.`];
     if (a.basis === 'estimate') return [false, 'No gap between negative and positive', 'The scale fits. The cut is an estimate, so check where positive begins.'];
+    if (a.basis === 'background') return [false, 'A middle peak counts as negative', `Its cells have high ${s.ssc}, as granulocytes do, which glow by themselves. If they carry the marker, move the cut below them.`];
+    if (a.basis === 'glow') return [false, 'The dim positives may be background', `They have high ${s.ssc}, as granulocytes do, which glow by themselves. If they do not carry the marker, move the cut above them.`];
     if (a.disagree.length) return [false, 'The files have their gap in different places', `The scale fits. The shared cut does not suit ${list(a.disagree.map((i) => s.files[i].short))}. Move it, or give each file its own gate under Populations.`];
   }
   return [true, 'The scale fits', a.sd ? 'No events are hidden, and the negatives form one peak.' : 'No events are hidden. This marker has too few negatives to check their peak.'];
