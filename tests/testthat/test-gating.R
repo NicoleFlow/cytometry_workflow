@@ -30,6 +30,16 @@ test_that("the suggested gate removes debris and keeps cells", {
   expect_gt(g[1, "x"], 1.6e5); expect_lt(g[1, "x"], 3.2e5)     # debris is at 1.2e5, cells from 4.5e5
 })
 
+test_that("debris close to the cells is found by its darkness, lymphocytes are kept", {
+  set.seed(1)
+  size <- c(rnorm(9000, 2.2e5, 2.5e4), rnorm(5000, 5e5, 4e4), rnorm(6000, 9e5, 7e4))
+  m <- cbind(`FSC-A` = size, `SSC-A` = size / 5,
+             `FL1-A` = c(rnorm(9000, 0, 500), rnorm(5000, 3e5, 3e4), rnorm(6000, 7e4, 7e3)))
+  small <- flowWorkspace::GatingSet(flowWorkspace::flowSet_to_cytoset(flowCore::flowSet(a = flowCore::flowFrame(m))))
+  g <- suggest_cells(small, "FSC-A", "SSC-A", scatter_limits(small, "FSC-A", "SSC-A"), "FL1-A")
+  expect_gt(g[1, "x"], 2.7e5); expect_lt(g[1, "x"], 4.2e5)
+})
+
 test_that("counts match a direct calculation", {
   counts <- apply_populations(gs, populations)
   again <- apply_populations(gs, populations)

@@ -30,13 +30,14 @@ module.exports = async ({ test, t, page, assert }) => {
   await test('K-05 a saved matrix changes the counts, for this file only', async () => {
     const spill = page.locator('#comp-x');
     await t.open('Populations'); await t.quiet(); const before = await t.tree();
-    await t.open('Compensation'); await spill.waitFor(); await t.type('spill-xy', 60); await save();
+    // Too little is taken away, so that kappa cells look lambda positive. Too much would leave the counts alone.
+    await t.open('Compensation'); await spill.waitFor(); await t.type('spill-xy', 2); await save();
     assert.ok(await t.button('Save matrix').isDisabled());
     await t.open('Populations'); await t.quiet(); const after = await t.tree();
     const column = (list, f) => list.filter((_, i) => i % 2 === f);
     assert.notDeepEqual(column(after, 0), column(before, 0));
     await t.open('Compensation'); await page.locator('#comp-file').selectOption({ index: 1 }); assert.equal(await changed(), 0);
-    await page.locator('#comp-file').selectOption({ index: 0 }); assert.equal(await t.field('spill-xy'), 60);
+    await page.locator('#comp-file').selectOption({ index: 0 }); assert.equal(await t.field('spill-xy'), 2);
   });
   await test('K-06 two values, or the whole matrix, can be reset', async () => {
     await page.locator('.wa-matrix tbody tr').nth(0).locator('button').nth(1).click(); await t.type('spill-xy', 9);

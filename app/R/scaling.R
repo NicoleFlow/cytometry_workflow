@@ -40,12 +40,27 @@ find_peaks <- function(d, min_height = 0.03, min_dip = 0.3) {
   at
 }
 
+# Lowest point between each peak and the next. Returns positions in d$x.
+find_valleys <- function(d, peaks) vapply(seq_along(peaks[-1]), function(i) {
+  between <- peaks[i]:peaks[i + 1]
+  between[which.min(d$y[between])]
+}, 0L)
+
+# Leaves out peaks that end below zero. Nothing real lies there: a matrix that takes away too
+# much pushes some of the cells down, away from the other negatives.
+from_zero <- function(d, peaks, s, zero = 0) {
+  below <- from_axis(d$x[find_valleys(d, peaks)], s) < zero
+  peaks[!c(below, FALSE)[seq_along(peaks)]]
+}
+
 # --- Cofactor, minimum and maximum -----------------------------------------
 
 # Spread (standard deviation) of the negative cells in one file, measured in two ways. NA
 # where it cannot be measured.
 #   noise: from the cells below zero. Nothing real lies below zero, so this is a lower limit.
 #   peak:  from the left half of the lowest peak. Too wide if that peak is dim positive cells.
+# Negatives scatter around zero, so without cells below zero a peak counts as negative only if it
+# is very close to zero.
 negative_spread <- function(x, start) {
   x <- x[is.finite(x)]
   out <- c(noise = NA_real_, peak = NA_real_)
@@ -56,11 +71,12 @@ negative_spread <- function(x, start) {
   s <- list(cofactor = start, min = min(-start, quantile_of(x, 0.001)),
             max = max(20 * start, quantile_of(x, 0.999)))
   d <- axis_density(list(to_axis(x, s)))
-  peaks <- find_peaks(d, min_dip = 0.1)
+  # The starting cofactor can split the negatives in two around zero, which is not such a peak.
+  peaks <- from_zero(d, find_peaks(d, min_dip = 0.1), s, zero = -start)
   centre <- if (length(peaks)) from_axis(d$x[peaks[1]], s) else Inf
   # A lowest peak far from zero means that the file has no negative cells to measure.
   # 31.7 % of a normal half lies more than one standard deviation from the centre.
-  if (centre <= 10 * start) out[["peak"]] <- centre - quantile_of(x[x <= centre], 0.3173)
+  if (centre <= (if (is.na(out[["noise"]])) 1 else 10) * start) out[["peak"]] <- centre - quantile_of(x[x <= centre], 0.3173)
   out
 }
 
@@ -98,6 +114,8 @@ auto_scale <- function(values, range) {
 # basis: "gap"        lowest point between the negatives and the next peak
 #        "background" as gap, but a middle peak of cells with high side scatter
 #                     (granulocytes glow by themselves) counts as negative
+#        "glow"       as gap, but the first cells above it are dim and have high side scatter, so
+#                     they may be glowing granulocytes instead of positive cells
 #        "estimate"   no gap: three spreads above the negative peak
 # disagree: files that would get a clearly different result with a cut of their own.
 auto_cut <- function(values, side, s) {
@@ -116,30 +134,29 @@ auto_cut <- function(values, side, s) {
 find_cut <- function(values, side, s) {
   y <- lapply(values, to_axis, s = s)
   d <- axis_density(y)
-  peaks <- find_peaks(d)
+  peaks <- from_zero(d, find_peaks(d), s)
   if (is.na(s$sd) || length(peaks) < 2) {
     centre <- if (length(peaks)) from_axis(d$x[peaks[1]], s) else 0
     if (is.na(s$sd) || centre > 10 * s$cofactor) centre <- 0
     spread <- if (is.na(s$sd)) s$cofactor else s$sd
     return(list(cut = signif(max(centre, 0) + 3 * spread, 2), basis = "estimate"))
   }
-  valleys <- vapply(seq_len(length(peaks) - 1), function(i) {
-    between <- peaks[i]:peaks[i + 1]
-    d$x[between[which.min(d$y[between])]]
-  }, 0)
+  valleys <- d$x[find_valleys(d, peaks)]
+  group <- factor(findInterval(unlist(y), valleys) + 1, seq_along(peaks))
+  height <- tapply(unlist(side), group, stats::median)
+  glows <- isTRUE(height[2] > 2 * height[1])
   first <- 1; basis <- "gap"
-  if (length(peaks) > 2) {
-    group <- findInterval(unlist(y), valleys) + 1
-    height <- tapply(unlist(side), factor(group, seq_along(peaks)), stats::median)
-    if (isTRUE(height[2] > 2 * height[1] && height[2] > 2 * height[3])) {
-      first <- 2; basis <- "background"
-    }
+  if (glows && length(peaks) > 2 && isTRUE(height[2] > 2 * height[3])) {
+    first <- 2; basis <- "background"
+  } else if (glows && from_axis(d$x[peaks[2]], s) < 20 * s$sd) {
+    basis <- "glow"
   }
   list(cut = signif(from_axis(valleys[first], s), 2), basis = basis)
 }
 
-# Whether the user is asked to check a marker: the app could not decide by itself.
-needs_check <- function(s) is.na(s$sd) || s$basis == "estimate" || length(s$disagree) > 0
+# Whether the user is asked to check a marker: the app could not decide by itself. Glowing and
+# positive granulocytes look the same, so every cut that depends on the difference is included.
+needs_check <- function(s) is.na(s$sd) || s$basis != "gap" || length(s$disagree) > 0
 
 # Scale and cut of every marker. cells: one matrix per file, columns named by channel.
 auto_scales <- function(cells, markers, side_channel) {

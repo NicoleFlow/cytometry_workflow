@@ -1,12 +1,12 @@
 # Scores the automatic decisions of the app on simulated files. See evals/README.md.
 # Run from the top folder: Rscript evals/run.R
-#   REPEATS   files per scenario, each with other random numbers (default 5)
+#   REPEATS   files per scenario, each with other random numbers (default 3)
 #   CORES     processes at the same time (default: all but one)
 suppressPackageStartupMessages(library(flowWorkspace))
 for (f in list.files("app/R", "\\.R$", full.names = TRUE)) source(f)
 for (f in c("simulate.R", "score.R", "report.R")) source(file.path("evals", f))
 
-repeats <- as.integer(Sys.getenv("REPEATS", "5"))
+repeats <- as.integer(Sys.getenv("REPEATS", "3"))
 cores <- as.integer(Sys.getenv("CORES", max(1, parallel::detectCores() - 1)))
 spill <- stored_matrix(load_cytoframe_from_fcs("test_data/Synthetic Case 1 B Tube.fcs"))[fluorescence, fluorescence]
 

@@ -66,8 +66,30 @@ test_that("a marker is to be checked when the app could not decide by itself", {
   sure <- list(sd = 100, basis = "gap", disagree = integer())
   expect_false(needs_check(sure))
   expect_true(needs_check(modifyList(sure, list(sd = NA_real_))))
-  expect_true(needs_check(modifyList(sure, list(basis = "estimate"))))
+  for (basis in c("estimate", "background", "glow")) expect_true(needs_check(modifyList(sure, list(basis = basis))))
   expect_true(needs_check(modifyList(sure, list(disagree = 2L))))
+})
+
+test_that("dim cells with high side scatter may only glow", {
+  set.seed(6)
+  high <- list(rep(c(1, 5), c(5000, 5000)))
+  basis <- function(at, side) decide(list(c(negatives(5000, 500), bright(5000, at))), side)$basis
+  expect_equal(basis(5000, high), "glow")
+  expect_equal(basis(50000, high), "gap")           # too bright for a glow
+  expect_equal(basis(5000, list(rep(1, 10000))), "gap")
+})
+
+test_that("cells pushed below zero by the matrix are not taken for the negatives", {
+  set.seed(7)
+  s <- decide(list(c(rnorm(800, -8000, 1500), negatives(6000, 500), bright(4000, 5e4))))
+  expect_gt(s$cut, 1500); expect_lt(s$cut, 25000)
+  expect_lt(s$sd, 1000)                             # the cells below zero spread by 1500
+})
+
+test_that("positive cells close to zero are not taken for the negatives", {
+  set.seed(8)
+  s <- auto_scale(list(c(bright(5000, 1100), bright(5000, 5000))), 2^18)
+  expect_true(is.na(s$sd))
 })
 
 test_that("empty and constant channels do not stop the app", {

@@ -45,7 +45,7 @@ server <- function(input, output, session) {
     matrices <- if (keep) keep_matrices(loaded, now$loaded, now$matrices) else loaded$matrices
     gs <- compensated_gating_set(loaded, matrices)
     limits <- scatter_limits(gs, loaded$fsc, loaded$ssc)
-    suggested <- suggest_cells(gs, loaded$fsc, loaded$ssc, limits)
+    suggested <- suggest_cells(gs, loaded$fsc, loaded$ssc, limits, loaded$markers$channel)
     adjusted <- keep && !isTRUE(all.equal(now$corners, now$suggested, check.attributes = FALSE))
     corners <- if (adjusted) now$corners else suggested
     set_cells(gs, corners, loaded$fsc, loaded$ssc)

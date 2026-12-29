@@ -1,15 +1,15 @@
 "scenario","measure","value"
-"All","Silent errors: wrong cuts without ""Check""",2.1
-"All","Needless flags: right cuts with ""Check""",21.7
-"All","Right cuts, of the cuts that can be right",92.7
-"All","Measured spread of the negatives within 25 % of the truth",97.9
-"All","Cells kept by the suggested gate, lowest file",99.4
-"All","Debris kept by the suggested gate, highest file",100
-"All","Population percentages within 2 points",91.3
+"All","Silent errors: wrong cuts without ""Check""",0.1
+"All","Needless flags: right cuts with ""Check""",33.9
+"All","Right cuts, of the cuts that can be right",90.6
+"All","Measured spread of the negatives within 25 % of the truth",95.6
+"All","Cells kept by the suggested gate, lowest file",99.2
+"All","Debris kept by the suggested gate, highest file",0.5
+"All","Population percentages within 2 points",95.5
 "All","Cuts that move the percentage by more than 2 points with half of the cells",0.9
 "Baseline","Silent errors",0
 "Large B cell clone","Silent errors",0
-"Bone marrow with precursors","Silent errors",2
+"Bone marrow with precursors","Silent errors",0
 "No granulocytes","Silent errors",0
 "Rare B cells, 0.5 %","Silent errors",0
 "Few events, 2,000","Silent errors",0
@@ -17,9 +17,23 @@
 "Very dim markers, a tenth","Silent errors",0
 "Wide spread between cells","Silent errors",0
 "Noise three times higher","Silent errors",0
-"Glowing granulocytes","Silent errors",5
-"Matrix wrong by up to 20 %","Silent errors",2
-"Much debris close to the cells","Silent errors",5
-"Instrument with 18-bit range","Silent errors",5
+"Glowing granulocytes","Silent errors",0
+"Matrix wrong by up to 20 %","Silent errors",0
+"Much debris close to the cells","Silent errors",0
+"Instrument with 18-bit range","Silent errors",0
 "Normal and clone together","Silent errors",0
 "Bright and dim file together","Silent errors",0
+"18-bit range, more noise","Silent errors",0
+"Weak glow","Silent errors",0
+"Strong glow","Silent errors",0
+"Glow with rare B cells","Silent errors",0
+"Bone marrow, half as bright","Silent errors",0
+"Bone marrow with glow","Silent errors",0
+"Bone marrow with glow, 18-bit","Silent errors",0
+"Clone with much debris","Silent errors",0
+"Larger debris","Silent errors",0
+"Mostly lymphocytes","Silent errors",0
+"Few lymphocytes","Silent errors",0
+"Matrix wrong by up to 35 %","Silent errors",1
+"Clone, matrix wrong by up to 20 %","Silent errors",0
+"Clone, wide spread and more noise","Silent errors",0

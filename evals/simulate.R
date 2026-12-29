@@ -56,7 +56,23 @@ scenarios <- list(
   "Much debris close to the cells"    = list(change(cells = with_cells(debris = 10000), debris_size = 1.8)),
   "Instrument with 18-bit range"      = list(change(units = 1 / 64)),
   "Normal and clone together"         = list(baseline, change(cells = clone)),
-  "Bright and dim file together"      = list(baseline, change(dim = 0.25)))
+  "Bright and dim file together"      = list(baseline, change(dim = 0.25)),
+  # Added after the rules had been changed for the scenarios above, to see whether they hold elsewhere.
+  "18-bit range, more noise"          = list(change(units = 1 / 64, noise = 3800)),
+  "Weak glow"                         = list(change(glow = 2000)),
+  "Strong glow"                       = list(change(glow = 10000)),
+  "Glow with rare B cells"            = list(change(glow = 4000, cells = with_cells(b_kappa = 60, b_lambda = 40))),
+  "Bone marrow, half as bright"       = list(change(cells = marrow, dim = 0.5)),
+  "Bone marrow with glow"             = list(change(cells = marrow, glow = 3000)),
+  "Bone marrow with glow, 18-bit"     = list(change(cells = marrow, glow = 4000, units = 1 / 64)),
+  "Clone with much debris"            = list(change(cells = replace(clone, "debris", 8000), debris_size = 1.6)),
+  "Larger debris"                     = list(change(cells = with_cells(debris = 6000), debris_size = 2.2)),
+  "Mostly lymphocytes"                = list(change(cells = with_cells(granulocytes = 1500, debris = 500))),
+  "Few lymphocytes"                   = list(change(cells = with_cells(t_cells = 900, nk_cells = 200, b_kappa = 150,
+                                                                       b_lambda = 100, granulocytes = 14000))),
+  "Matrix wrong by up to 35 %"        = list(change(matrix_error = 0.35)),
+  "Clone, matrix wrong by up to 20 %" = list(change(cells = clone, matrix_error = 0.2)),
+  "Clone, wide spread and more noise" = list(change(cells = clone, spread = 0.6, noise = 1000)))
 
 # Writes one file. Returns the truth: population of every event, which markers it carries, and which
 # channels are dark (no marker and no glow).

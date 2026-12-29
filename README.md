@@ -49,10 +49,11 @@ The user flow and wireframes are in [design/](design/README.md).
 - Reads one or more files of the same panel. Files can be added or removed later. What you set by hand
   stays, and the automatic scales and cuts are measured again.
 - Reads the compensation matrix stored in each file and applies it.
-- Suggests a gate that leaves out debris.
+- Suggests a gate that leaves out debris: small events that are dark or clearly separate.
 - Measures an arcsinh cofactor, a minimum and a positive/negative cut for every marker, shared
   by all files. A marker is marked "Check" if it has too few negative cells to measure, if there is
-  no clear gap between negative and positive, or if the shared cut does not suit one of the files.
+  no clear gap between negative and positive, if dim cells with high side scatter could be glowing
+  granulocytes, or if the shared cut does not suit one of the files.
 - Suggests populations if the panel has the markers for them.
 
 **What you adjust by dragging:** cofactor, minimum and cut on the axes of a plot, the maximum of the
@@ -86,7 +87,8 @@ The automatic scale (`app/R/scaling.R`):
 - **Cofactor:** twice the spread (SD) of the negative cells, using the file with the smallest spread.
 - **Minimum:** low enough that at most 0.1 % of the cells in any file are hidden.
 - **Cut:** the valley between negative and positive cells. A middle peak with a much higher SSC-A
-  than its neighbours counts as background, as granulocytes do for CD19.
+  than its neighbours counts as background, as granulocytes do for CD19, and the marker is marked
+  "Check". A cut is never below zero.
 
 "Export plots" saves the plots with counts, scales and annotation as a zip file. "Export R script" saves the
 analysis as a script that gives the same counts without the app.

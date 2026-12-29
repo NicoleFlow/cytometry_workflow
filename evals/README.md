@@ -5,7 +5,7 @@ question: are the scales, cuts, "Check" marks and populations it suggests right?
 that can rise or fall, not a pass or fail for every change.
 
 ```sh
-Rscript evals/run.R        # about 40 seconds on four cores. Needs Node, for the suggested populations
+Rscript evals/run.R        # about a minute on four cores. Needs Node, for the suggested populations
 ```
 
 The result is [results/report.md](results/report.md). Each run also shows the change since the run
@@ -34,5 +34,7 @@ then no cut is perfect. If even the best cut stays below an F1 of 0.8, it does n
 
 - The overall percentages depend on which scenarios are in the list. They show whether a change
   helps, not how often the app is wrong on real samples.
+- Two decisions stay with the user, because the numbers alone do not settle them: whether dim cells
+  with high side scatter are positive or glow by themselves, and where a marker without a gap begins.
 - Simulated files only contain the problems someone thought of. Real files marked by an expert come next.
 - Granulocytes count as carrying CD10, as mature neutrophils do.

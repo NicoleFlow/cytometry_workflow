@@ -29,7 +29,7 @@ evaluate <- function(settings, spill, seed) {
   loaded <- load_files(paths)
   gs <- compensated_gating_set(loaded)
   limits <- scatter_limits(gs, loaded$fsc, loaded$ssc)
-  set_cells(gs, suggest_cells(gs, loaded$fsc, loaded$ssc, limits), loaded$fsc, loaded$ssc)
+  set_cells(gs, suggest_cells(gs, loaded$fsc, loaded$ssc, limits, loaded$markers$channel), loaded$fsc, loaded$ssc)
   markers <- loaded$markers
   cells <- cells_per_file(gs, c(loaded$ssc, markers$channel))
   auto <- auto_scales(cells, markers, loaded$ssc)
