@@ -1,0 +1,25 @@
+"scenario","measure","value"
+"All","Silent errors: wrong cuts without ""Check""",2.1
+"All","Needless flags: right cuts with ""Check""",21.7
+"All","Right cuts, of the cuts that can be right",92.7
+"All","Measured spread of the negatives within 25 % of the truth",97.9
+"All","Cells kept by the suggested gate, lowest file",99.4
+"All","Debris kept by the suggested gate, highest file",100
+"All","Population percentages within 2 points",91.3
+"All","Cuts that move the percentage by more than 2 points with half of the cells",0.9
+"Baseline","Silent errors",0
+"Large B cell clone","Silent errors",0
+"Bone marrow with precursors","Silent errors",2
+"No granulocytes","Silent errors",0
+"Rare B cells, 0.5 %","Silent errors",0
+"Few events, 2,000","Silent errors",0
+"Dim markers, a quarter","Silent errors",0
+"Very dim markers, a tenth","Silent errors",0
+"Wide spread between cells","Silent errors",0
+"Noise three times higher","Silent errors",0
+"Glowing granulocytes","Silent errors",5
+"Matrix wrong by up to 20 %","Silent errors",2
+"Much debris close to the cells","Silent errors",5
+"Instrument with 18-bit range","Silent errors",5
+"Normal and clone together","Silent errors",0
+"Bright and dim file together","Silent errors",0

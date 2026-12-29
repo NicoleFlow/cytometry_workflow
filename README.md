@@ -107,6 +107,11 @@ Rscript -e 'shiny::runApp("app", port = 7788)' &      # then, with Playwright:
 node tests/browser.js
 ```
 
+### Evaluation
+
+[evals/](evals/README.md) scores the automatic results on simulated files with a known answer. The
+[latest scores](evals/results/report.md) list the cases where the app is wrong without saying so.
+
 ## Current state: the workflow as R scripts
 
 One script per step, written the way the work is done today with flowCore, flowWorkspace,

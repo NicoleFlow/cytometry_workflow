@@ -62,6 +62,14 @@ test_that("a middle peak counts as background only with high side scatter", {
   expect_gt(with_side$cut, 12000)
 })
 
+test_that("a marker is to be checked when the app could not decide by itself", {
+  sure <- list(sd = 100, basis = "gap", disagree = integer())
+  expect_false(needs_check(sure))
+  expect_true(needs_check(modifyList(sure, list(sd = NA_real_))))
+  expect_true(needs_check(modifyList(sure, list(basis = "estimate"))))
+  expect_true(needs_check(modifyList(sure, list(disagree = 2L))))
+})
+
 test_that("empty and constant channels do not stop the app", {
   expect_true(is.na(decide(list(numeric()))$sd))
   expect_true(is.finite(decide(list(rep(0, 1000)))$cut))

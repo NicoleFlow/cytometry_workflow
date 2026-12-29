@@ -138,13 +138,17 @@ find_cut <- function(values, side, s) {
   list(cut = signif(from_axis(valleys[first], s), 2), basis = basis)
 }
 
+# Whether the user is asked to check a marker: the app could not decide by itself.
+needs_check <- function(s) is.na(s$sd) || s$basis == "estimate" || length(s$disagree) > 0
+
 # Scale and cut of every marker. cells: one matrix per file, columns named by channel.
 auto_scales <- function(cells, markers, side_channel) {
   side <- lapply(cells, function(m) m[, side_channel])
   out <- lapply(seq_len(nrow(markers)), function(i) {
     values <- lapply(cells, function(m) m[, markers$channel[i]])
     s <- auto_scale(values, markers$range[i])
-    c(s, auto_cut(values, side, s))
+    s <- c(s, auto_cut(values, side, s))
+    c(s, list(check = needs_check(s)))
   })
   names(out) <- markers$channel
   out

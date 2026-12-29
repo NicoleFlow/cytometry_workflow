@@ -8,9 +8,8 @@ import { toAxis, fromAxis, clamp, sig, fmt, histogram } from './maths.js';
 const BLUE = '#1D5BD6', CORAL = '#FF7A59';
 const list = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
 
-// What the app could not decide by itself.
-const open = (a) => a.sd == null || a.basis === 'estimate' || a.disagree.length > 0;
-export const needsCheck = (channel) => state.scales[channel].by === 'auto' && open(state.auto[channel]);
+// What the app could not decide by itself. The rule is needs_check() in R/scaling.R.
+export const needsCheck = (channel) => state.scales[channel].by === 'auto' && state.auto[channel].check;
 
 // One sentence on the state of a scale: [ok, title, explanation].
 function judge(channel) {

@@ -154,6 +154,7 @@ check the calculations. How to run them is in the header of [browser.js](browser
 | test-scaling.R | Dim positive cells in one file do not widen the scale |
 | test-scaling.R | What can't be measured is reported |
 | test-scaling.R | A middle peak counts as background only with high side scatter |
+| test-scaling.R | A marker is to be checked when the app could not decide by itself |
 | test-scaling.R | Empty and constant channels do not stop the app |
 | test-scaling.R | Axis positions can be reversed |
 

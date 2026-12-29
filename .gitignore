@@ -8,3 +8,6 @@ Rplots.pdf
 .DS_Store
 .Rhistory
 .RData
+
+# drawn by the evaluation
+evals/plots/
