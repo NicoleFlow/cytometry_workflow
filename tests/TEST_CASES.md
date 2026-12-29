@@ -158,6 +158,7 @@ check the calculations. How to run them is in the header of [browser.js](browser
 | test-scaling.R | A marker is to be checked when the app could not decide by itself |
 | test-scaling.R | Dim cells with high side scatter may only glow |
 | test-scaling.R | Cells pushed below zero by the matrix are not taken for the negatives |
+| test-scaling.R | Negatives can lie a little above zero |
 | test-scaling.R | Positive cells close to zero are not taken for the negatives |
 | test-scaling.R | Empty and constant channels do not stop the app |
 | test-scaling.R | Axis positions can be reversed |

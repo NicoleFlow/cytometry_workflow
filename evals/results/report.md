@@ -6,14 +6,14 @@ Written by `Rscript evals/run.R`. What the measures mean is in [the README](../R
 
 | Measure | Result | Aim | | Change |
 |---|---|---|---|---|
-| Silent errors: wrong cuts without "Check" | 0.1 % | 0 % | **missed** | -5.6 |
-| Needless flags: right cuts with "Check" | 33.9 % | at most 30 % | **missed** | +13.7 |
-| Right cuts, of the cuts that can be right | 90.6 % | no mark |  | +1.7 |
-| Measured spread of the negatives within 25 % of the truth | 95.6 % | 100 % | **missed** | +0.1 |
-| Cells kept by the suggested gate, lowest file | 99.2 % | at least 98 % | passed | -0.1 |
-| Debris kept by the suggested gate, highest file | 0.5 % | at most 5 % | passed | -99.5 |
-| Population percentages within 2 points | 95.5 % | 100 % | **missed** | +9.3 |
-| Cuts that move the percentage by more than 2 points with half of the cells | 0.9 % | 0 % | **missed** | -0.8 |
+| Silent errors: wrong cuts without "Check" | 0.1 % | 0 % | **missed** | same |
+| Needless flags: right cuts with "Check" | 33.6 % | at most 30 % | **missed** | -0.3 |
+| Right cuts, of the cuts that can be right | 90.6 % | no mark |  | same |
+| Measured spread of the negatives within 25 % of the truth | 95.6 % | 100 % | **missed** | same |
+| Cells kept by the suggested gate, lowest file | 99.2 % | at least 98 % | passed | same |
+| Debris kept by the suggested gate, highest file | 0.5 % | at most 5 % | passed | same |
+| Population percentages within 2 points | 95.5 % | 100 % | **missed** | same |
+| Cuts that move the percentage by more than 2 points with half of the cells | 0.9 % | 0 % | **missed** | same |
 
 ## By scenario
 
@@ -36,7 +36,7 @@ Written by `Rscript evals/run.R`. What the measures mean is in [the README](../R
 | Normal and clone together | 60 | 0 | 0 | 12 | 0 of 42 |
 | Bright and dim file together | 60 | 0 | 0 | 22 | 0 of 42 |
 | 18-bit range, more noise | 30 | 3 | 0 | 12 | 0 of 21 |
-| Weak glow | 30 | 3 | 0 | 9 | 0 of 21 |
+| Weak glow | 30 | 3 | 0 | 6 | 0 of 21 |
 | Strong glow | 30 | 3 | 0 | 27 | 1 of 21 |
 | Glow with rare B cells | 30 | 21 | 0 | 27 | 15 of 21 |
 | Bone marrow, half as bright | 30 | 2 | 0 | 6 | 0 of 21 |

@@ -86,6 +86,13 @@ test_that("cells pushed below zero by the matrix are not taken for the negatives
   expect_lt(s$sd, 1000)                             # the cells below zero spread by 1500
 })
 
+test_that("negatives can lie a little above zero", {
+  set.seed(9)
+  s <- decide(list(c(rnorm(6000, 2000, 500), bright(4000, 5e4))))
+  expect_equal(s$sd, 500, tolerance = 0.15)
+  expect_equal(s$basis, "gap")
+})
+
 test_that("positive cells close to zero are not taken for the negatives", {
   set.seed(8)
   s <- auto_scale(list(c(bright(5000, 1100), bright(5000, 5000))), 2^18)

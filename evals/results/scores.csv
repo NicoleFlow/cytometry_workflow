@@ -1,6 +1,6 @@
 "scenario","measure","value"
 "All","Silent errors: wrong cuts without ""Check""",0.1
-"All","Needless flags: right cuts with ""Check""",33.9
+"All","Needless flags: right cuts with ""Check""",33.6
 "All","Right cuts, of the cuts that can be right",90.6
 "All","Measured spread of the negatives within 25 % of the truth",95.6
 "All","Cells kept by the suggested gate, lowest file",99.2

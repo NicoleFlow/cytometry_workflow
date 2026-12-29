@@ -59,8 +59,8 @@ from_zero <- function(d, peaks, s, zero = 0) {
 # where it cannot be measured.
 #   noise: from the cells below zero. Nothing real lies below zero, so this is a lower limit.
 #   peak:  from the left half of the lowest peak. Too wide if that peak is dim positive cells.
-# Negatives scatter around zero, so without cells below zero a peak counts as negative only if it
-# is very close to zero.
+# Negatives usually scatter around zero, so without cells below zero a peak counts as negative only
+# if it is close to zero. On a DxFLEX, such negatives lay at up to twice the starting cofactor.
 negative_spread <- function(x, start) {
   x <- x[is.finite(x)]
   out <- c(noise = NA_real_, peak = NA_real_)
@@ -76,7 +76,7 @@ negative_spread <- function(x, start) {
   centre <- if (length(peaks)) from_axis(d$x[peaks[1]], s) else Inf
   # A lowest peak far from zero means that the file has no negative cells to measure.
   # 31.7 % of a normal half lies more than one standard deviation from the centre.
-  if (centre <= (if (is.na(out[["noise"]])) 1 else 10) * start) out[["peak"]] <- centre - quantile_of(x[x <= centre], 0.3173)
+  if (centre <= (if (is.na(out[["noise"]])) 3 else 10) * start) out[["peak"]] <- centre - quantile_of(x[x <= centre], 0.3173)
   out
 }
 
